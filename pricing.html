@@ -28,48 +28,54 @@
     <link href="css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="css/style.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/public-brand.css">
 </head>
-<body>
-    <div id="spinner" class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
-        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status"><span class="sr-only">Loading...</span></div>
-    </div>
+<body class="nci-page">
+<!-- nci:public-header:start -->
+<a class="nci-skip" href="#main-content">Skip to content</a>
+<header class="nci-header">
+  <div class="nci-wrap nci-bar">
+    <a class="nci-brand" href="/" aria-label="NetworkConnectIT home"><img src="/img/NetworkConnectIT%20Logo.png" width="300" height="100" alt="NetworkConnectIT"></a>
+    <nav class="nci-nav" aria-label="Main navigation">
+      <a class="nci-wide" href="/service.html">Services</a>
+      <a class="nci-wide" href="/tools/">Tools</a>
+      <a class="nci-wide" href="/installation-partner-support.html">For contractors</a>
+      <details>
+        <summary>Menu</summary>
+        <div class="nci-menu">
+          <a href="/">Home</a>
+          <a class="nci-compact" href="/service.html">Services</a>
+          <a class="nci-compact" href="/tools/">Tools</a>
+          <a class="nci-compact" href="/installation-partner-support.html">For contractors</a>
+          <a href="/about.html">About</a>
+          <a href="/feature.html">Capabilities</a>
+          <a href="/pricing.html" aria-current="page">Support plans</a>
+          <a href="/blog.html">Insights</a>
+          <a href="/testimonial.html">Testimonials</a>
+          <a href="https://command.networkconnectit.com/">Command Center</a>
+        </div>
+      </details>
+    </nav>
+    <a class="nci-cta" href="/contact.html">Get a quote</a>
+  </div>
+</header>
+<!-- nci:public-header:end -->
+<main id="main-content" tabindex="-1">
+
 
     <div class="container-fluid header position-relative overflow-hidden p-0 cyber-hero bg-cyber">
-        <nav class="navbar navbar-expand-lg navbar-dark fixed-top px-4 px-lg-5 py-3 py-lg-0">
-            <a href="index.html" class="navbar-brand p-0"><img src="img/NetworkConnectIT Logo.png" alt="NetworkConnectIT"></a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse"><span class="fa fa-bars"></span></button>
-            <div class="collapse navbar-collapse" id="navbarCollapse">
-                <div class="navbar-nav ms-auto py-0">
-                    <a href="index.html" class="nav-item nav-link">Home</a>
-                    <a href="about.html" class="nav-item nav-link">About</a>
-                    <a href="service.html" class="nav-item nav-link">Services</a>
-                    <a href="/tools/" class="nav-item nav-link">Tools</a>
-                    <a href="https://command.networkconnectit.com/" class="nav-item nav-link">Command Center</a>
-                    <div class="nav-item dropdown">
-                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">More</a>
-                        <div class="dropdown-menu m-0">
-                            <a href="feature.html" class="dropdown-item">Features</a>
-                            <a href="pricing.html" class="dropdown-item active">Pricing</a>
-                            <a href="blog.html" class="dropdown-item">Blog</a>
-                            <a href="testimonial.html" class="dropdown-item">Testimonial</a>
-                            <a href="installation-partner-support.html" class="dropdown-item">Partner Support</a>
-                        </div>
-                    </div>
-                    <a href="contact.html" class="nav-item nav-link">Contact Us</a>
-                </div>
-            </div>
-        </nav>
+
 
         <div class="hero-header overflow-hidden px-5">
-            <canvas class="network-canvas" id="network-hero"></canvas>
+
             <div class="row gy-5 align-items-center">
-                <div class="col-lg-6 wow fadeInLeft" data-wow-delay="0.1s">
+                <div class="col-lg-6">
                     <h1>Professional network and CCTV support built for secure, resilient operations.</h1>
                     <h3>Cisco and UniFi network architectures designed for performance, segmentation, resilience, and growth.</h3>
-                    <p class="fs-4 mb-4 wow fadeInUp" data-wow-delay="0.3s">We design, deploy, and support resilient network and CCTV environments with security, documentation, and continuity planning aligned to business requirements.</p>
+                    <p class="fs-4 mb-4">We design, deploy, and support resilient network and CCTV environments with security, documentation, and continuity planning aligned to business requirements.</p>
                     <a href="contact.html" class="btn btn-primary rounded-pill py-3 px-5">Request a Consultation</a>
                 </div>
-                <div class="col-lg-6 wow fadeInRight" data-wow-delay="0.2s">
+                <div class="col-lg-6">
                     <img src="img/hero-img-1.png" class="img-fluid w-100 h-100" alt="Commercial network and CCTV infrastructure planning">
                 </div>
             </div>
@@ -172,19 +178,32 @@
         </div>
     </section>
 
-    <footer class="container-fluid footer py-5">
-        <div class="container py-5">
-            <div class="row g-5">
-                <div class="col-md-4"><h4 class="text-dark mb-4">NetworkConnectIT</h4><p>Commercial network, CCTV, access-control, structured-cabling, and field installation support.</p></div>
-                <div class="col-md-4"><h4 class="text-dark mb-4">Quick Links</h4><a class="d-block" href="service.html">Services</a><a class="d-block" href="/tools/">Tools</a><a class="d-block" href="installation-partner-support.html">Partner Support</a><a class="d-block" href="contact.html">Contact</a></div>
-                <div class="col-md-4"><h4 class="text-dark mb-4">Contact</h4><a class="d-block" href="mailto:networkconnectit@gmail.com">networkconnectit@gmail.com</a><a class="d-block" href="tel:+19174037129">+1 917 403 7129</a><p>English and Spanish</p></div>
-            </div>
-        </div>
-    </footer>
+    </main>
+<!-- nci:public-footer:start -->
+<footer class="nci-footer">
+  <div class="nci-wrap nci-footer-grid">
+    <div>
+      <a class="nci-brand" href="/" aria-label="NetworkConnectIT home"><img src="/img/NetworkConnectIT%20Logo.png" width="300" height="100" alt="NetworkConnectIT"></a>
+      <p>Commercial technology installation.<br>Based in Farmingville, NY.</p>
+    </div>
+    <nav aria-label="NetworkConnectIT resources">
+      <h2>Explore</h2>
+      <ul><li><a href="/service.html">Services</a></li><li><a href="/tools/">Planning tools</a></li><li><a href="/installation-partner-support.html">Contractor support</a></li></ul>
+    </nav>
+    <div>
+      <h2>Contact</h2>
+      <address>117 Berkshire Dr, Farmingville, NY 11738<br><a href="mailto:networkconnectit@gmail.com">networkconnectit@gmail.com</a><br><a href="tel:+19174037129">+1 (917) 403-7129</a></address>
+    </div>
+    <nav aria-label="NetworkConnectIT social profiles">
+      <h2>Follow us</h2>
+      <ul><li><a href="https://www.facebook.com/profile.php?id=61557354532955">Facebook</a></li><li><a href="https://www.instagram.com/networkconnectit/">Instagram</a></li><li><a href="https://www.linkedin.com/in/network-connectit-6095b23a7/">LinkedIn</a></li></ul>
+    </nav>
+  </div>
+  <div class="nci-wrap nci-copyright">© NetworkConnectIT. All rights reserved.</div>
+</footer>
+<!-- nci:public-footer:end -->
 
-    <div class="container-fluid copyright py-4"><div class="container"><div class="text-center text-white">© NetworkConnectIT. All rights reserved.</div></div></div>
-    <a href="#" class="btn btn-primary btn-lg-square back-to-top"><i class="fa fa-arrow-up"></i></a>
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.4/jquery.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="lib/wow/wow.min.js"></script>
     <script src="lib/easing/easing.min.js"></script>
@@ -192,5 +211,6 @@
     <script src="lib/owlcarousel/owl.carousel.min.js"></script>
     <script src="lib/lightbox/js/lightbox.min.js"></script>
     <script src="js/main.js"></script>
+  <script defer src="/js/public-brand.js"></script>
 </body>
 </html>
