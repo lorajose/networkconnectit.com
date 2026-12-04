@@ -45,67 +45,62 @@
 
     <!-- Template Stylesheet -->
     <link href="/css/style.css" rel="stylesheet">
+  <link rel="stylesheet" href="/css/public-brand.css">
 </head>
 
-<body>
-
-    <!-- Spinner Start -->
-    <div id="spinner" class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
-        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
-            <span class="sr-only">Loading...</span>
+<body class="nci-page nci-tool">
+<!-- nci:public-header:start -->
+<a class="nci-skip" href="#main-content">Skip to content</a>
+<header class="nci-header">
+  <div class="nci-wrap nci-bar">
+    <a class="nci-brand" href="/" aria-label="NetworkConnectIT home"><img src="/img/NetworkConnectIT%20Logo.png" width="300" height="100" alt="NetworkConnectIT"></a>
+    <nav class="nci-nav" aria-label="Main navigation">
+      <a class="nci-wide" href="/service.html">Services</a>
+      <a class="nci-wide" href="/tools/" aria-current="location">Tools</a>
+      <a class="nci-wide" href="/installation-partner-support.html">For contractors</a>
+      <details>
+        <summary>Menu</summary>
+        <div class="nci-menu">
+          <a href="/">Home</a>
+          <a class="nci-compact" href="/service.html">Services</a>
+          <a class="nci-compact" href="/tools/" aria-current="location">Tools</a>
+          <a class="nci-compact" href="/installation-partner-support.html">For contractors</a>
+          <a href="/about.html">About</a>
+          <a href="/feature.html">Capabilities</a>
+          <a href="/pricing.html">Support plans</a>
+          <a href="/blog.html">Insights</a>
+          <a href="/testimonial.html">Testimonials</a>
+          <a href="https://command.networkconnectit.com/">Command Center</a>
         </div>
-    </div>
-    <!-- Spinner End -->
+      </details>
+    </nav>
+    <a class="nci-cta" href="/contact.html">Get a quote</a>
+  </div>
+</header>
+<!-- nci:public-header:end -->
+<main id="main-content" tabindex="-1">
+
+
 
     <!-- Header Start -->
     <div class="container-fluid header position-relative overflow-hidden p-0 cyber-hero bg-cyber">
-        <nav class="navbar navbar-expand-lg navbar-dark fixed-top px-4 px-lg-5 py-3 py-lg-0">
-            <a href="/index.html" class="navbar-brand p-0">
-                <img src="/img/NetworkConnectIT Logo.png" alt="Logo">
-            </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse">
-                <span class="fa fa-bars"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarCollapse">
-                <div class="navbar-nav ms-auto py-0">
-                    <a href="/index.html" class="nav-item nav-link">Home</a>
-                    <a href="/about.html" class="nav-item nav-link">About</a>
-                    <a href="/service.html" class="nav-item nav-link">Services</a>
-                    <a href="/tools/" class="nav-item nav-link active">Tools</a>
-                    <a href="https://command.networkconnectit.com/" class="nav-item nav-link">Command Center</a>
-                    <div class="nav-item dropdown">
-                        <a href="#" class="nav-link dropdown-toggle" data-bs-toggle="dropdown">More</a>
-                        <div class="dropdown-menu m-0">
-                            <a href="/feature.html" class="dropdown-item">Features</a>
-                            <a href="/pricing.html" class="dropdown-item">Pricing</a>
-                            <a href="/blog.html" class="dropdown-item">Blog</a>
-                            <a href="/testimonial.html" class="dropdown-item">Testimonial</a>
-                            <a href="/installation-partner-support.html" class="dropdown-item">Partner Support</a>
-                        </div>
-                    </div>
-                    <a href="/contact.html" class="nav-item nav-link">Contact Us</a>
-                </div>
-            </div>
-        </nav>
+
 
         <!-- Hero Start -->
         <div class="hero-header overflow-hidden px-5">
-            <canvas class="network-canvas" id="network-hero"></canvas>
-            <div class="rotate-img">
-                <img src="/img/sty-1.png" class="img-fluid w-100" alt="">
-                <div class="rotate-sty-2"></div>
-            </div>
+
+
             <div class="row gy-5 align-items-center">
-                <div class="col-lg-7 wow fadeInLeft" data-wow-delay="0.1s">
-                    <span class="hero-kicker wow fadeInUp" data-wow-delay="0.2s">NetworkConnectIT Tools</span>
-                    <h1 data-wow-delay="0.3s">Security Installation Planning Estimator</h1>
-                    <p class="fs-4 mb-4 wow fadeInUp" data-wow-delay="0.5s">Estimate project scale, installation effort, crew needs, and deployment complexity for CCTV, access control, and network infrastructure installations. This planning tool does not calculate project pricing.</p>
-                    <div class="d-grid gap-3 d-sm-flex wow fadeInUp" data-wow-delay="0.7s">
+                <div class="col-lg-7">
+                    <span class="hero-kicker">NetworkConnectIT Tools</span>
+                    <h1>Security Installation Planning Estimator</h1>
+                    <p class="fs-4 mb-4">Estimate project scale, installation effort, crew needs, and deployment complexity for CCTV, access control, and network infrastructure installations. This planning tool does not calculate project pricing.</p>
+                    <div class="d-grid gap-3 d-sm-flex">
                         <a href="#project-inputs" class="btn btn-primary rounded-pill py-3 px-5">Estimate Deployment</a>
                         <a href="/contact.html" class="btn btn-light border border-primary text-primary rounded-pill py-3 px-5">Talk About Your Project</a>
                     </div>
                 </div>
-                <div class="col-lg-5 wow fadeInRight" data-wow-delay="0.2s">
+                <div class="col-lg-5">
                     <img src="/img/hero-img-1.png" class="img-fluid w-100 h-100" alt="Security installation planning support for commercial deployments">
                 </div>
             </div>
@@ -118,12 +113,12 @@
     <div class="container-fluid overflow-hidden py-5" style="margin-top: 6rem;">
         <div class="container py-5">
             <div class="row g-5 align-items-center">
-                <div class="col-lg-7 wow fadeInUp" data-wow-delay="0.1s">
+                <div class="col-lg-7">
                     <h4 class="mb-1 text-primary">Planning Support</h4>
                     <h2 class="display-5 mb-4 text-white">What this tool helps estimate</h2>
                     <p class="mb-0 fs-5">Use this planning estimator to evaluate the overall scale and complexity of a security deployment. Based on project type, device counts, building characteristics, and routing complexity, the tool provides a high-level estimate of installation effort and planning requirements—not a monetary quote.</p>
                 </div>
-                <div class="col-lg-5 wow fadeInUp" data-wow-delay="0.2s">
+                <div class="col-lg-5">
                     <div class="partner-check-list">
                         <div class="partner-check-item">
                             <i class="fas fa-check-circle text-secondary"></i>
@@ -152,7 +147,7 @@
     <div class="container-fluid py-5 section-divider" id="project-inputs">
         <div class="container py-5">
             <div class="row g-4">
-                <div class="col-lg-7 wow fadeInUp" data-wow-delay="0.1s">
+                <div class="col-lg-7">
                     <div class="tool-panel-shell p-4 p-lg-5">
                         <h2 class="display-6 text-white mb-4">Project Inputs</h2>
                         <form id="securityEstimatorForm" novalidate>
@@ -255,7 +250,7 @@
                     </div>
                 </div>
 
-                <div class="col-lg-5 wow fadeInUp" data-wow-delay="0.2s">
+                <div class="col-lg-5">
                     <div class="tool-panel-shell p-4 p-lg-5" aria-live="polite">
                         <h2 class="display-6 text-white mb-4">Estimated Deployment Overview</h2>
                         <div id="securityEstimatorEmpty" class="tool-empty-state">
@@ -312,7 +307,7 @@
     <!-- Disclaimer Start -->
     <div class="container-fluid py-5">
         <div class="container py-5">
-            <div class="tool-disclaimer-shell p-4 p-lg-5 wow fadeInUp" data-wow-delay="0.1s">
+            <div class="tool-disclaimer-shell p-4 p-lg-5">
                 <h2 class="display-6 text-white mb-3">Planning Disclaimer</h2>
                 <p class="mb-0">This estimator provides high-level deployment planning guidance only. It does not calculate labor rates, material prices, taxes, margin, or a customer quote. Actual requirements and pricing must be validated from field conditions and the authoritative Contractor OS estimating workflow.</p>
             </div>
@@ -325,7 +320,7 @@
         <div class="container py-5">
             <div class="row justify-content-center">
                 <div class="col-xl-10">
-                    <div class="glass-card rounded p-4 p-lg-5 text-center wow fadeInUp" data-wow-delay="0.1s">
+                    <div class="glass-card rounded p-4 p-lg-5 text-center">
                         <h2 class="display-5 text-white mb-3">Need help deploying this security system?</h2>
                         <p class="mb-4">NetworkConnectIT supports security integrators and commercial clients with CCTV installations, access control systems, network infrastructure, cable management, rack builds, and field deployment support.</p>
                         <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
@@ -339,79 +334,32 @@
     </section>
     <!-- CTA End -->
 
-    <!-- Footer Start -->
-    <div class="container-fluid footer py-5 wow fadeIn" data-wow-delay="0.2s">
-        <div class="container py-5">
-            <div class="row g-5">
-                <div class="col-md-6 col-lg-6 col-xl-3">
-                    <div class="footer-item d-flex flex-column">
-                        <h4 class="text-dark mb-4">Company</h4>
-                        <a href="/about.html"> Why NetworkConnectIt?</a>
-                        <a href="/feature.html"> Our Features</a>
-                        <a href="/service.html"> Our Portfolio</a>
-                        <a href="/about.html"> About Us</a>
-                        <a href="/blog.html"> Our Blog &amp; News</a>
-                        <a href="/contact.html"> Get In Touch</a>
-                    </div>
-                </div>
-                <div class="col-md-6 col-lg-6 col-xl-3">
-                    <div class="footer-item d-flex flex-column">
-                        <h4 class="mb-4 text-dark">Quick Links</h4>
-                        <a href="/about.html"> About Us</a>
-                        <a href="/contact.html"> Contact Us</a>
-                        <a href="/index.html#privacy"> Privacy Policy</a>
-                        <a href="/index.html#terms"> Terms &amp; Conditions</a>
-                        <a href="/blog.html"> Our Blog &amp; News</a>
-                        <a href="/about.html#team"> Our Team</a>
-                    </div>
-                </div>
-                <div class="col-md-6 col-lg-6 col-xl-3">
-                    <div class="footer-item d-flex flex-column">
-                        <h4 class="mb-4 text-dark">Services</h4>
-                        <a href="/service.html"> All Services</a>
-                        <a href="/service.html"> Network Installation &amp; Optimization</a>
-                        <a href="/service.html"> Network Maintenance &amp; Support</a>
-                        <a href="/service.html"> Fast, Reliable, and Secure Networking</a>
-                        <a href="/service.html"> Cisco Solutions</a>
-                        <a href="/service.html"> Ubiquiti UniFi Integration</a>
-                        <a href="/installation-partner-support.html"> Installation Partner Support</a>
-                    </div>
-                </div>
-                <div class="col-md-6 col-lg-6 col-xl-3">
-                    <div class="footer-item d-flex flex-column">
-                        <h4 class="mb-4 text-dark">Contact Info</h4>
-                        <a href=""><i class="fa fa-map-marker-alt me-2"></i> 117 Berkshire Dr, Farmingville, NY 11738, USA</a>
-                        <a href="mailto:networkconnectit@gmail.com"><i class="fas fa-envelope me-2"></i> Email us at: networkconnectit@gmail.com</a>
-                        <a href=""><i class="fas fa-phone me-2"></i>Call us at:: 1 917 403 7129 ingles and espanol</a>
-                        <div class="d-flex align-items-center">
-                            <i class="fas fa-share fa-2x text-secondary me-2"></i>
-                            <a class="btn-square btn btn-primary rounded-circle mx-1" href="https://www.facebook.com/profile.php?id=61557354532955"><i class="fab fa-facebook-f"></i></a>
-                            <a class="btn-square btn btn-primary rounded-circle mx-1" href="https://www.instagram.com/networkconnectit/"><i class="fab fa-instagram"></i></a>
-                            <a class="btn-square btn btn-primary rounded-circle mx-1" href="https://www.linkedin.com/in/network-connectit-6095b23a7/"><i class="fab fa-linkedin-in"></i></a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+    </main>
+<!-- nci:public-footer:start -->
+<footer class="nci-footer">
+  <div class="nci-wrap nci-footer-grid">
+    <div>
+      <a class="nci-brand" href="/" aria-label="NetworkConnectIT home"><img src="/img/NetworkConnectIT%20Logo.png" width="300" height="100" alt="NetworkConnectIT"></a>
+      <p>Commercial technology installation.<br>Based in Farmingville, NY.</p>
     </div>
-    <!-- Footer End -->
-
-    <!-- Copyright Start -->
-    <div class="container-fluid copyright py-4">
-        <div class="container">
-            <div class="row g-4 align-items-center">
-                <div class="col-md-6 text-center text-md-start mb-md-0">
-                    <span class="text-white"><a href="#"><i class="fas fa-copyright text-light me-2"></i>Networkconnectit</a>, All right reserved.</span>
-                </div>
-                <div class="col-md-6 text-center text-md-end text-white">
-                    Designed By <a class="border-bottom" href="https://ks-techconsulting.com/">2023</a> Distributed By <a class="border-bottom" href="https://ks-techconsulting.com/">ks-techconsulting</a>
-                </div>
-            </div>
-        </div>
+    <nav aria-label="NetworkConnectIT resources">
+      <h2>Explore</h2>
+      <ul><li><a href="/service.html">Services</a></li><li><a href="/tools/">Planning tools</a></li><li><a href="/installation-partner-support.html">Contractor support</a></li></ul>
+    </nav>
+    <div>
+      <h2>Contact</h2>
+      <address>117 Berkshire Dr, Farmingville, NY 11738<br><a href="mailto:networkconnectit@gmail.com">networkconnectit@gmail.com</a><br><a href="tel:+19174037129">+1 (917) 403-7129</a></address>
     </div>
-    <!-- Copyright End -->
+    <nav aria-label="NetworkConnectIT social profiles">
+      <h2>Follow us</h2>
+      <ul><li><a href="https://www.facebook.com/profile.php?id=61557354532955">Facebook</a></li><li><a href="https://www.instagram.com/networkconnectit/">Instagram</a></li><li><a href="https://www.linkedin.com/in/network-connectit-6095b23a7/">LinkedIn</a></li></ul>
+    </nav>
+  </div>
+  <div class="nci-wrap nci-copyright">© NetworkConnectIT. All rights reserved.</div>
+</footer>
+<!-- nci:public-footer:end -->
 
-    <!-- Back to Top -->
+<!-- Back to Top -->
     <a href="#" class="btn btn-primary btn-lg-square back-to-top"><i class="fa fa-arrow-up"></i></a>
 
     <!-- JavaScript Libraries -->
@@ -427,6 +375,7 @@
     <!-- Template Javascript -->
     <script src="/js/main.js"></script>
     <script src="/js/security-installation-estimator.js"></script>
+  <script defer src="/js/public-brand.js"></script>
 </body>
 
 </html>

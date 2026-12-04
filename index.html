@@ -64,8 +64,9 @@
     ]
   }
   </script>
+  <link rel="stylesheet" href="/css/public-brand.css">
 </head>
-<body>
+<body class="nci-home">
   <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
     <symbol id="icon-pos" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="13" rx="2"/><path d="M9 20h6m-3-4v4M7 7h10m-10 4h3"/></symbol>
@@ -75,33 +76,35 @@
     <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
     <symbol id="icon-audio" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm12 0a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/></symbol>
   </svg>
-  <a class="skip" href="#main-content">Skip to content</a>
-  <header class="top">
-    <div class="shell header">
-      <a class="brand" href="/" aria-label="NetworkConnectIT home"><img src="img/NetworkConnectIT%20Logo.png" alt="NetworkConnectIT"></a>
-      <nav class="nav" aria-label="Main navigation">
-        <a class="desktop-only" href="/" aria-current="page">Home</a>
-        <a class="desktop-only" href="service.html">Services</a>
-        <a class="desktop-only wide-only" href="/tools/">Tools</a>
-        <a class="desktop-only" href="installation-partner-support.html">For contractors</a>
-        <details>
-          <summary>More</summary>
-          <div class="menu">
-            <a class="mobile-only" href="service.html">Services</a>
-            <a class="mobile-only" href="installation-partner-support.html">For contractors</a>
-            <a href="about.html">About</a>
-            <a href="feature.html">Capabilities</a>
-            <a href="pricing.html">Support plans</a>
-            <a href="/tools/">Tools</a>
-            <a href="blog.html">Blog</a>
-            <a href="testimonial.html">Testimonials</a>
-            <a href="https://command.networkconnectit.com/">Command Center</a>
-          </div>
-        </details>
-      </nav>
-      <a class="btn primary" href="contact.html">Get a quote</a>
-    </div>
-  </header>
+  <!-- nci:public-header:start -->
+<a class="nci-skip" href="#main-content">Skip to content</a>
+<header class="nci-header">
+  <div class="nci-wrap nci-bar">
+    <a class="nci-brand" href="/" aria-label="NetworkConnectIT home"><img src="/img/NetworkConnectIT%20Logo.png" width="300" height="100" alt="NetworkConnectIT"></a>
+    <nav class="nci-nav" aria-label="Main navigation">
+      <a class="nci-wide" href="/service.html">Services</a>
+      <a class="nci-wide" href="/tools/">Tools</a>
+      <a class="nci-wide" href="/installation-partner-support.html">For contractors</a>
+      <details>
+        <summary>Menu</summary>
+        <div class="nci-menu">
+          <a href="/" aria-current="page">Home</a>
+          <a class="nci-compact" href="/service.html">Services</a>
+          <a class="nci-compact" href="/tools/">Tools</a>
+          <a class="nci-compact" href="/installation-partner-support.html">For contractors</a>
+          <a href="/about.html">About</a>
+          <a href="/feature.html">Capabilities</a>
+          <a href="/pricing.html">Support plans</a>
+          <a href="/blog.html">Insights</a>
+          <a href="/testimonial.html">Testimonials</a>
+          <a href="https://command.networkconnectit.com/">Command Center</a>
+        </div>
+      </details>
+    </nav>
+    <a class="nci-cta" href="/contact.html">Get a quote</a>
+  </div>
+</header>
+<!-- nci:public-header:end -->
 
   <main id="main-content">
     <section class="hero" aria-labelledby="hero-title">
@@ -226,14 +229,29 @@
     </section>
   </main>
 
-  <footer>
-    <div class="shell footer">
-      <div><a class="brand" href="/" aria-label="NetworkConnectIT home"><img src="img/NetworkConnectIT%20Logo.png" alt="NetworkConnectIT"></a><p>Commercial technology installation. Based in Farmingville, NY.</p></div>
-      <div><h2>Contact</h2><address>117 Berkshire Dr, Farmingville, NY 11738<br><a href="mailto:networkconnectit@gmail.com">networkconnectit@gmail.com</a><br><a href="tel:+19174037129">+1 (917) 403-7129</a></address></div>
-      <nav aria-label="NetworkConnectIT social profiles"><h2>Follow NetworkConnectIT</h2><ul><li><a href="https://www.facebook.com/profile.php?id=61557354532955">Facebook</a></li><li><a href="https://www.instagram.com/networkconnectit/">Instagram</a></li><li><a href="https://www.linkedin.com/in/network-connectit-6095b23a7/">LinkedIn</a></li></ul></nav>
+  <!-- nci:public-footer:start -->
+<footer class="nci-footer">
+  <div class="nci-wrap nci-footer-grid">
+    <div>
+      <a class="nci-brand" href="/" aria-label="NetworkConnectIT home"><img src="/img/NetworkConnectIT%20Logo.png" width="300" height="100" alt="NetworkConnectIT"></a>
+      <p>Commercial technology installation.<br>Based in Farmingville, NY.</p>
     </div>
-    <div class="shell copyright">© NetworkConnectIT. All rights reserved.</div>
-  </footer>
+    <nav aria-label="NetworkConnectIT resources">
+      <h2>Explore</h2>
+      <ul><li><a href="/service.html">Services</a></li><li><a href="/tools/">Planning tools</a></li><li><a href="/installation-partner-support.html">Contractor support</a></li></ul>
+    </nav>
+    <div>
+      <h2>Contact</h2>
+      <address>117 Berkshire Dr, Farmingville, NY 11738<br><a href="mailto:networkconnectit@gmail.com">networkconnectit@gmail.com</a><br><a href="tel:+19174037129">+1 (917) 403-7129</a></address>
+    </div>
+    <nav aria-label="NetworkConnectIT social profiles">
+      <h2>Follow us</h2>
+      <ul><li><a href="https://www.facebook.com/profile.php?id=61557354532955">Facebook</a></li><li><a href="https://www.instagram.com/networkconnectit/">Instagram</a></li><li><a href="https://www.linkedin.com/in/network-connectit-6095b23a7/">LinkedIn</a></li></ul>
+    </nav>
+  </div>
+  <div class="nci-wrap nci-copyright">© NetworkConnectIT. All rights reserved.</div>
+</footer>
+<!-- nci:public-footer:end -->
   <script>
   // Static CSS is the fallback; play the route only when the illustration is visible.
   const board = document.querySelector('.board');
