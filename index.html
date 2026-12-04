@@ -15,6 +15,9 @@
   <meta property="og:image" content="https://networkconnectit.com/img/example-cabling.png">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://networkconnectit.com/img/example-cabling.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/commercial-home.css">
   <script type="application/ld+json">
   {
@@ -75,9 +78,11 @@
   <a class="skip" href="#main-content">Skip to content</a>
   <header class="top">
     <div class="shell header">
-      <a class="brand" href="/" aria-label="NetworkConnectIT home"><span class="mark" aria-hidden="true"><b>N</b>C</span><span>NetworkConnect<b>IT</b></span></a>
+      <a class="brand" href="/" aria-label="NetworkConnectIT home"><img src="img/NetworkConnectIT%20Logo.png" alt="NetworkConnectIT"></a>
       <nav class="nav" aria-label="Main navigation">
+        <a class="desktop-only" href="/" aria-current="page">Home</a>
         <a class="desktop-only" href="service.html">Services</a>
+        <a class="desktop-only wide-only" href="/tools/">Tools</a>
         <a class="desktop-only" href="installation-partner-support.html">For contractors</a>
         <details>
           <summary>More</summary>
@@ -111,18 +116,59 @@
           </div>
           <p class="hero-note">Restaurants, retailers, offices and commercial properties · English / Español</p>
         </div>
-        <div class="board">
+        <figure class="board">
           <div class="board-head"><span>THE OPENING-DAY PLAN</span><span>LONG ISLAND, NY</span></div>
-          <div class="diagram">
-            <svg class="traces" viewBox="0 0 440 280" preserveAspectRatio="none" aria-hidden="true"><path d="M101 58V84Q101 100 117 100H206Q220 100 220 114V140M339 58V84Q339 100 323 100H234Q220 100 220 114V140M101 224V198Q101 182 117 182H206Q220 182 220 166V140M339 224V198Q339 182 323 182H234Q220 182 220 166V140"/><path class="pulse" d="M101 58V84Q101 100 117 100H206Q220 100 220 114V140M339 58V84Q339 100 323 100H234Q220 100 220 114V140M101 224V198Q101 182 117 182H206Q220 182 220 166V140M339 224V198Q339 182 323 182H234Q220 182 220 166V140"/></svg>
-            <div class="node"><svg class="ico" aria-hidden="true"><use href="#icon-pos"/></svg> POS &amp; payments</div>
-            <div class="node"><svg class="ico" aria-hidden="true"><use href="#icon-wifi"/></svg> Business Wi-Fi</div>
-            <div class="hub"><span class="dot" aria-hidden="true"></span> ONE INSTALL TEAM</div>
-            <div class="node end"><svg class="ico" aria-hidden="true"><use href="#icon-cable"/></svg> Structured cabling</div>
-            <div class="node end"><svg class="ico" aria-hidden="true"><use href="#icon-camera"/></svg> CCTV</div>
-          </div>
-          <div class="board-foot"><span>OPTIONAL</span><span>Door access</span><span>Commercial audio</span></div>
-        </div>
+          <svg class="blueprint" viewBox="0 0 540 382" aria-hidden="true">
+            <defs>
+              <linearGradient id="floor-fill" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop stop-color="#1e3657"/><stop offset="1" stop-color="#121c32"/>
+              </linearGradient>
+            </defs>
+            <g class="exterior-lines">
+              <path d="M275 24V285M82 109V311M468 109V311M275 191V377"/>
+            </g>
+            <g class="floor">
+              <path class="floor-edge" d="M82 284l193 81 193-81v12l-193 81-193-81z"/>
+              <path d="M82 284l193-81 193 81-193 81z"/>
+              <path class="floor-detail" d="M137 284l79 32 58-24-78-32zM234 312l88-36 75 31m-99-23 44 18m-6-52 78 33m-86 50 36-15M113 278l92-39"/>
+              <rect class="device" x="160" y="269" width="24" height="16" rx="3"/>
+              <path class="device-detail" d="M165 274h14m-11 4h8m-6 4h4"/>
+            </g>
+            <g class="floor network-floor">
+              <path class="floor-edge" d="M82 196l193 81 193-81v10l-193 81-193-81z"/>
+              <path d="M82 196l193-81 193 81-193 81z"/>
+              <path class="floor-detail" d="M125 195l151-63 146 62-147 60zM160 180l154 65m-103-85 153 65m-168 1 146-61m-101 77 145-61"/>
+              <rect class="device" x="254" y="181" width="42" height="28" rx="5"/>
+              <path class="device-detail" d="M261 188h28m-28 6h28m-28 6h12m4 0h3m4 0h5"/>
+            </g>
+            <g class="floor">
+              <path class="floor-edge" d="M82 102l193 81 193-81v9l-193 81-193-81z"/>
+              <path d="M82 102l193-81 193 81-193 81z"/>
+              <path class="floor-detail" d="M119 102l156-65 158 65-158 66zM195 133l155-64m-187 14 154 65"/>
+              <path class="camera-field" d="M352 100l-30-35-38 35 53 20z"/>
+              <ellipse class="radar-ring ring-a" cx="200" cy="107" rx="27" ry="12"/>
+              <ellipse class="radar-ring ring-b" cx="200" cy="107" rx="46" ry="20"/>
+              <ellipse class="radar-ring ring-c" cx="200" cy="107" rx="62" ry="28"/>
+              <circle class="device" cx="200" cy="107" r="8"/>
+              <path class="device" d="M340 93h16v10h-16zm16 3 7-3v10l-7-3z"/>
+            </g>
+            <g class="cables">
+              <path class="route" pathLength="100" d="M253 193h-27l-14-7v-45l-12-24v-2"/>
+              <path class="route" pathLength="100" d="M298 193h31l18-8v-78"/>
+              <path class="route" pathLength="100" d="M275 210v33l-91 33"/>
+              <path class="route" pathLength="100" d="M298 201h33l48 20h41"/>
+              <path class="signal" pathLength="100" d="M253 193h-27l-14-7v-45l-12-24v-2"/>
+              <path class="signal" pathLength="100" d="M298 193h31l18-8v-78"/>
+              <path class="signal" pathLength="100" d="M275 210v33l-91 33"/>
+              <path class="signal" pathLength="100" d="M298 201h33l48 20h41"/>
+            </g>
+            <g class="map-label wifi-label"><rect x="12" y="111" width="125" height="29" rx="7"/><path d="M137 125h26l29-15"/><text x="23" y="130">Business Wi-Fi</text></g>
+            <g class="map-label"><rect x="420" y="99" width="98" height="29" rx="7"/><path d="M420 113h-20l-36-13"/><text x="433" y="118">CCTV</text></g>
+            <g class="map-label"><rect x="387" y="221" width="141" height="29" rx="7"/><path d="M420 221v-7"/><text x="398" y="240">Structured cabling</text></g>
+            <g class="map-label"><rect x="14" y="282" width="151" height="29" rx="7"/><path d="M165 296h9v-10"/><text x="24" y="301">POS &amp; terminals</text></g>
+          </svg>
+          <figcaption class="board-foot"><span>OPTIONAL</span><span>Door access</span><span>Commercial audio</span><span class="plan-note">Illustrative layout</span></figcaption>
+        </figure>
       </div>
     </section>
 
@@ -133,7 +179,7 @@
         <p class="intro">One scope with clear line items. We coordinate the installation, test what’s included and document what we hand over.</p>
         <div class="cards">
           <article><span class="service-icon"><svg class="ico" aria-hidden="true"><use href="#icon-pos"/></svg></span><h3>POS &amp; card terminals</h3><p>We install and connect your point-of-sale hardware and terminals. Payment accounts and processing stay with your chosen provider.</p></article>
-          <article><span class="service-icon"><svg class="ico" aria-hidden="true"><use href="#icon-wifi"/></svg></span><h3>Internet &amp; Wi-Fi</h3><p>We coordinate your internet provider’s handoff and install the on-site network, switches and access points.</p></article>
+          <article class="wifi-card"><span class="service-icon"><svg class="ico" aria-hidden="true"><use href="#icon-wifi"/></svg></span><h3>Internet &amp; Wi-Fi</h3><p>We coordinate your internet provider’s handoff and install the on-site network, switches and access points.</p></article>
           <article><span class="service-icon"><svg class="ico" aria-hidden="true"><use href="#icon-cable"/></svg></span><h3>Structured cabling</h3><p>We run, label and test Cat6 or Cat6A, and scope fiber or rack work where your space calls for it.</p></article>
           <article><span class="service-icon"><svg class="ico" aria-hidden="true"><use href="#icon-camera"/></svg></span><h3>CCTV video surveillance</h3><p>We plan camera locations with you, install the cabling and equipment, and verify recording as specified.</p></article>
           <article><span class="service-icon"><svg class="ico" aria-hidden="true"><use href="#icon-lock"/></svg></span><h3>Door access <span class="optional">Optional</span></h3><p>Add readers, intercoms and access controllers for the doors you need to manage.</p></article>
@@ -182,11 +228,23 @@
 
   <footer>
     <div class="shell footer">
-      <div><a class="brand" href="/" aria-label="NetworkConnectIT home"><span class="mark" aria-hidden="true"><b>N</b>C</span><span>NetworkConnect<b>IT</b></span></a><p>Commercial technology installation. Based in Farmingville, NY.</p></div>
+      <div><a class="brand" href="/" aria-label="NetworkConnectIT home"><img src="img/NetworkConnectIT%20Logo.png" alt="NetworkConnectIT"></a><p>Commercial technology installation. Based in Farmingville, NY.</p></div>
       <div><h2>Contact</h2><address>117 Berkshire Dr, Farmingville, NY 11738<br><a href="mailto:networkconnectit@gmail.com">networkconnectit@gmail.com</a><br><a href="tel:+19174037129">+1 (917) 403-7129</a></address></div>
       <nav aria-label="NetworkConnectIT social profiles"><h2>Follow NetworkConnectIT</h2><ul><li><a href="https://www.facebook.com/profile.php?id=61557354532955">Facebook</a></li><li><a href="https://www.instagram.com/networkconnectit/">Instagram</a></li><li><a href="https://www.linkedin.com/in/network-connectit-6095b23a7/">LinkedIn</a></li></ul></nav>
     </div>
     <div class="shell copyright">© NetworkConnectIT. All rights reserved.</div>
   </footer>
+  <script>
+  // Static CSS is the fallback; play the route only when the illustration is visible.
+  const board = document.querySelector('.board');
+  if (board && 'IntersectionObserver' in window && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('animate-blueprint');
+      observer.disconnect();
+    }, { threshold: 0.3 });
+    observer.observe(board);
+  }
+  </script>
 </body>
 </html>
