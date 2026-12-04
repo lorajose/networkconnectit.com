@@ -19,8 +19,8 @@
 .nci-header,.nci-footer{font-family:var(--nci-body);color:var(--nci-mist);background:var(--nci-night)}
 .nci-header{position:relative;z-index:5;border-bottom:1px solid var(--nci-border)}
 .nci-bar{display:flex;align-items:center;gap:1.35rem;min-height:4.5rem}
-.nci-brand{display:inline-flex;flex:none;align-items:center}
-.nci-brand img{display:block;width:clamp(7rem,14vw,10rem);height:auto}
+.nci-brand{display:inline-flex;flex:none;align-items:center;background:#edf3fb;border:1px solid #fff6;border-radius:.46rem;padding:.13rem .35rem}
+.nci-brand img{display:block;width:clamp(6.4rem,13vw,9.4rem);height:auto}
 .nci-nav{display:flex;align-items:center;gap:1.15rem;margin-left:auto}
 .nci-nav a,.nci-nav summary{color:var(--nci-white);font-weight:500;text-decoration:none}
 .nci-nav a:hover,.nci-nav a[aria-current],.nci-nav summary:hover{color:var(--nci-blue)}
@@ -44,21 +44,26 @@
 body.nci-page{font-family:var(--nci-body);background:var(--nci-night);color:var(--nci-mist)}
 .nci-page #main-content{min-height:55vh}
 .nci-page h1,.nci-page h2,.nci-page h3,.nci-page h4,.nci-page h5,.nci-page h6{font-family:var(--nci-heading)}
-.nci-page .cyber-hero,.nci-page .insights-hero,.nci-page .bg-breadcrumb,.nci-result{isolation:isolate;position:relative;background:var(--nci-gradient);border-bottom:1px solid var(--nci-border);color:var(--nci-white)}
+.nci-page .cyber-hero,.nci-page .service-hero,.nci-page .insights-hero,.nci-page .bg-breadcrumb,.nci-result{isolation:isolate;position:relative;background:var(--nci-gradient);border-bottom:1px solid var(--nci-border);color:var(--nci-white)}
 .nci-page .cyber-hero{padding:0!important}
-.nci-page .hero-header,.nci-page .bg-breadcrumb,.nci-page .insights-hero,.nci-result{padding-block:clamp(2.4rem,6vw,5.8rem)!important;margin:0!important}
+.nci-page .hero-header,.nci-page .service-hero,.nci-page .bg-breadcrumb,.nci-page .insights-hero,.nci-result{padding-block:clamp(2.4rem,6vw,5.8rem)!important;margin:0!important}
 .nci-page .hero-header{max-width:80rem;margin-inline:auto!important;padding-inline:clamp(1.2rem,5vw,4rem)!important}
-.nci-page .hero-header::before,.nci-page .insights-hero::before,.nci-result::before{position:absolute;inset:0;z-index:-1;content:"";pointer-events:none;background:radial-gradient(#406391 1px,transparent 1px) 0 0/1.25rem 1.25rem;opacity:.38;mask-image:linear-gradient(90deg,transparent,#000)}
-.nci-page .hero-header h1,.nci-page .insights-hero h1{max-width:24ch;color:var(--nci-white);font-size:clamp(2.15rem,4.8vw,3.8rem);line-height:1.08;letter-spacing:-.045em}
-.nci-page .hero-header .hero-kicker,.nci-page .insights-hero .eyebrow{color:var(--nci-blue);letter-spacing:.075em}
+.nci-page .header::before,.nci-page .header::after,.nci-page .hero-header::after,.nci-page .bg-breadcrumb::before,.nci-page .bg-breadcrumb::after{content:none}
+.nci-page .hero-header::before,.nci-page .service-hero::before,.nci-page .insights-hero::before,.nci-result::before{width:auto;height:auto;border:0;border-radius:0;animation:none;position:absolute;inset:0;z-index:-1;content:"";pointer-events:none;background:radial-gradient(#406391 1px,transparent 1px) 0 0/1.25rem 1.25rem;opacity:.38;mask-image:linear-gradient(90deg,transparent,#000)}
+.nci-page .hero-header h1,.nci-page .service-hero h1,.nci-page .insights-hero h1{max-width:24ch;color:var(--nci-white);font-size:clamp(2.15rem,4.8vw,3.8rem);line-height:1.08;letter-spacing:-.045em}
+.nci-page .hero-header .hero-kicker,.nci-page .service-hero .eyebrow,.nci-page .insights-hero .eyebrow{color:var(--nci-blue);letter-spacing:.075em}
 .nci-page .hero-header .fs-4,.nci-page .insights-hero .lead{font-size:clamp(1rem,1.8vw,1.2rem)!important}
 .nci-page .hero-header .img-fluid{max-height:26rem;object-fit:contain}
 .nci-page .btn.btn-primary{background:var(--nci-blue)!important;color:var(--nci-night)!important;border-color:var(--nci-blue)!important;font-weight:500;border-radius:99rem}
 .nci-page .btn.btn-primary:hover{background:#aeeeff!important}
-.nci-page .btn.btn-light{color:var(--nci-electric)!important;border-radius:99rem}
+.nci-page .btn.btn-light{color:var(--nci-electric)!important;border:1px solid #7ac9e8!important;border-radius:99rem;background:#eef8ff!important}
+.nci-page .btn.btn-light:hover{color:var(--nci-night)!important;background:#aeeeff!important}
 .nci-page :where(a, button, input, select, textarea):focus-visible{outline:2px solid var(--nci-blue);outline-offset:3px}
 .nci-page #main-content a:not([class]){color:var(--nci-blue)}
 .nci-page #main-content .bg-light a:not([class]),.nci-page #main-content .article-card a:not([class]){color:var(--nci-electric)}
+.nci-page :is(.bg-light,.bg-white){color:#40546b}
+.nci-page :is(.bg-light,.bg-white) :is(h2,h3,h4){color:var(--nci-navy)}
+.nci-page .back-to-top{font-size:1.3rem}
 .nci-page .section-divider{border-color:var(--nci-border)}
 .nci-page .tool-panel-shell,.nci-page .tool-result-shell,.nci-page .partner-check-item{border-color:var(--nci-border)}
 .nci-page .article-card,.nci-page .principle{color:#334155}
@@ -103,4 +108,8 @@ body.nci-page{font-family:var(--nci-body);background:var(--nci-night);color:var(
  .nci-bar{gap:.55rem}
  .nci-cta{padding-inline:.6rem}
  .nci-page .hero-header .btn{padding-inline:1rem!important}
+}
+
+@media(max-width:46rem){
+ .nci-page :is(.service-hero,.insights-hero) .row.g-5,.nci-blog main .container > .row.g-5,.nci-service main .container > .row.g-5{--bs-gutter-x:1.5rem}
 }

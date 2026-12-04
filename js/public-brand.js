@@ -10,5 +10,5 @@
       observer.unobserve(entry.target);
     }
   }, { threshold: 0.18 });
-  document.querySelectorAll('.nci-page .hero-header,.nci-page .insights-hero,.nci-result').forEach(hero => observer.observe(hero));
+  document.querySelectorAll('.nci-page .hero-header,.nci-page .service-hero,.nci-page .insights-hero,.nci-result').forEach(hero => observer.observe(hero));
 })();
