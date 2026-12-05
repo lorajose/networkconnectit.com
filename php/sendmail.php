@@ -15,7 +15,62 @@ $verifyContext=stream_context_create(['http'=>['method'=>'POST','header'=>"Conte
 if(!is_array($verify)||empty($verify['success'])||$verifiedHostname===''||!in_array($verifiedHostname,$expectedRecaptchaHosts,true)){http_response_code(400);exit('Form verification failed. Please try again.');}
 $to=getenv('NCI_CONTACT_TO')?:nci_private_config('NCI_CONTACT_TO','networkconnectit@gmail.com'); $subjectLine='NetworkConnectIT Project Inquiry: '.($subject!==''?$subject:'Commercial project');
 $fields=['Company'=>$companyName,'Name'=>$name,'Email'=>htmlspecialchars($email,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8'),'Phone'=>$phone,'Project Location'=>$projectLocation,'Project Type'=>$projectType,'Number of Sites'=>$numberOfSites,'Estimated Timeline'=>$estimatedTimeline,'Message'=>nl2br($message)]; $bodyHtml='<h2>Commercial Project Inquiry</h2>'; foreach($fields as $label=>$value){if($value!=='')$bodyHtml.='<p><strong>'.htmlspecialchars($label,ENT_QUOTES,'UTF-8').':</strong> '.$value.'</p>';}
-$sent=false;$errorMsg='';$autoload=dirname(__DIR__).'/vendor/autoload.php'; $smtpHost=getenv('NCI_SMTP_HOST')?:nci_private_config('NCI_SMTP_HOST'); $smtpUser=getenv('NCI_SMTP_USER')?:nci_private_config('NCI_SMTP_USER'); $smtpPassword=getenv('NCI_SMTP_PASSWORD')?:nci_private_config('NCI_SMTP_PASSWORD'); $smtpPort=(int)(getenv('NCI_SMTP_PORT')?:nci_private_config('NCI_SMTP_PORT','465'));
-if($smtpHost!==''&&$smtpUser!==''&&$smtpPassword!==''&&file_exists($autoload)){require_once $autoload;try{$mail=new PHPMailer\PHPMailer\PHPMailer(true);$mail->isSMTP();$mail->Host=$smtpHost;$mail->SMTPAuth=true;$mail->Username=$smtpUser;$mail->Password=$smtpPassword;$mail->SMTPSecure=$smtpPort===465?PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS:PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;$mail->Port=$smtpPort;$mail->setFrom($smtpUser,'NetworkConnectIT');$mail->addAddress($to);$mail->addReplyTo($email,$name);$mail->isHTML(true);$mail->Subject=$subjectLine;$mail->Body=$bodyHtml;$mail->AltBody=trim(strip_tags(str_replace(['<br>','<br/>','<br />','</p>'],"\n",$bodyHtml)));$mail->send();$sent=true;}catch(Throwable $e){$errorMsg='SMTP delivery failed';}}
-if(!$sent){$headers="From: noreply@networkconnectit.com\r\n".'Reply-To: '.$email."\r\nMIME-Version: 1.0\r\nContent-Type: text/html; charset=UTF-8\r\n";$sent=@mail($to,$subjectLine,$bodyHtml,$headers);if(!$sent)$errorMsg='Mail delivery failed';}
-error_log('NetworkConnectIT project inquiry delivery='.($sent?'success':'failure').($errorMsg?' reason='.$errorMsg:'')); header('Location: '.($sent?'/success.html':'/failed.html'),true,303); exit;
+// cPanel publishes only public site assets. Composer lives in the sibling
+// repository checkout in production, outside the document root.
+$documentRoot = dirname(__DIR__);
+$autoloadCandidates = [
+    dirname($documentRoot) . '/repositories/networkconnectit.com/vendor/autoload.php',
+    $documentRoot . '/vendor/autoload.php',
+];
+$autoload = '';
+foreach ($autoloadCandidates as $candidate) {
+    if (is_file($candidate) && is_readable($candidate)) {
+        $autoload = $candidate;
+        break;
+    }
+}
+
+$smtpHost = getenv('NCI_SMTP_HOST') ?: nci_private_config('NCI_SMTP_HOST');
+$smtpUser = getenv('NCI_SMTP_USER') ?: nci_private_config('NCI_SMTP_USER');
+$smtpPassword = getenv('NCI_SMTP_PASSWORD') ?: nci_private_config('NCI_SMTP_PASSWORD');
+$smtpPort = (int)(getenv('NCI_SMTP_PORT') ?: nci_private_config('NCI_SMTP_PORT', '465'));
+$sent = false;
+$result = 'smtp_not_configured';
+
+if ($smtpHost !== '' && $smtpUser !== '' && $smtpPassword !== '' &&
+    filter_var($smtpUser, FILTER_VALIDATE_EMAIL) && filter_var($to, FILTER_VALIDATE_EMAIL) &&
+    in_array($smtpPort, [465, 587], true)) {
+    $result = 'smtp_dependency_missing';
+    if ($autoload !== '') {
+        try {
+            require_once $autoload;
+            $mail = new PHPMailer\PHPMailer\PHPMailer(true);
+            $mail->isSMTP();
+            $mail->Host = $smtpHost;
+            $mail->SMTPAuth = true;
+            $mail->Username = $smtpUser;
+            $mail->Password = $smtpPassword;
+            $mail->SMTPSecure = $smtpPort === 465
+                ? PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS
+                : PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
+            $mail->Port = $smtpPort;
+            $mail->Timeout = 12;
+            $mail->setFrom($smtpUser, 'NetworkConnectIT');
+            $mail->addAddress($to);
+            $mail->addReplyTo($email, html_entity_decode($name, ENT_QUOTES, 'UTF-8'));
+            $mail->isHTML(true);
+            $mail->Subject = html_entity_decode($subjectLine, ENT_QUOTES, 'UTF-8');
+            $mail->Body = $bodyHtml;
+            $mail->AltBody = trim(html_entity_decode(strip_tags(str_replace(['<br>', '<br/>', '<br />', '</p>'], "\n", $bodyHtml)), ENT_QUOTES, 'UTF-8'));
+            $sent = $mail->send();
+            $result = $sent ? 'smtp_accepted' : 'smtp_failed';
+        } catch (Throwable $e) {
+            $result = 'smtp_failed';
+        }
+    }
+}
+
+// A local mail() queue acceptance did not prove delivery and masked failures.
+error_log('NetworkConnectIT project inquiry result=' . $result);
+header('Location: ' . ($sent ? '/success.html' : '/failed.html'), true, 303);
+exit;
