@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync, copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
@@ -100,4 +100,26 @@ test("regular startup preserves the normal gate, migration audit and deployment 
   const r = fixture(t)({ args: [], rows: [] });
   assert.equal(r.status, 0, r.output);
   assert.match(r.output, /runtime gate[\s\S]*audit SELECT[\s\S]*Prisma CLI migrate deploy[\s\S]*Next started/);
+});
+
+test("GoDaddy npm start uses the existing-schema-only path and only launches Next after a PASS", (t) => {
+  const pkg = JSON.parse(readFileSync(path.resolve(source, "../package.json"), "utf8"));
+  assert.equal(pkg.scripts.start, "node scripts/start-godaddy.mjs --existing-schema-only");
+  const args = pkg.scripts.start.split(" ").slice(2);
+  const run = fixture(t);
+  const clear = run({ args });
+  assert.equal(clear.status, 0, clear.output);
+  assert.match(clear.output, /runtime gate[\s\S]*audit SELECT[\s\S]*Skipping Prisma migrations and recovery[\s\S]*Next started/);
+  assert.doesNotMatch(clear.output, /\[fixture\] Prisma CLI/);
+  for (const options of [
+    { rows: [] },
+    { rows: [applied({ checksum: "different" })] },
+    { rows: [applied({ finishedAt: null })] },
+    { env: { NCI_RECOVER_NCI049: "1" } },
+    { env: { TEST_GATE_STATUS: "1" } },
+  ]) {
+    const result = run({ args, ...options });
+    assert.equal(result.status, 1, result.output);
+    assertDidNotStart(result);
+  }
 });
