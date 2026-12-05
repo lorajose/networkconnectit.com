@@ -2,6 +2,21 @@ import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 
+const args = process.argv.slice(2);
+const preflightOnly = args.length === 1 && args[0] === "--preflight-only";
+if (args.length > 0 && !preflightOnly) {
+  console.error("Usage: node scripts/start-godaddy.mjs [--preflight-only]");
+  process.exit(1);
+}
+if (preflightOnly && (process.env.NODE_ENV !== "production" || !["production", "preview"].includes((process.env.NCI_RUNTIME_ENV ?? "production").trim().toLowerCase()))) {
+  console.error("GoDaddy preflight requires the Published or Preview production-mode environment.");
+  process.exit(1);
+}
+if (preflightOnly && ["NCI_RECOVER_NCI074", "NCI_RECOVER_NCI049", "NCI_RECOVER_ALERT_SCHEMA"].some((name) => process.env[name] === "1")) {
+  console.error("GoDaddy preflight requires all database recovery flags to be disabled.");
+  process.exit(1);
+}
+
 const engineName = "libquery_engine-linux-musl-openssl-3.0.x.so.node";
 const schemaEngineName = "schema-engine-linux-musl-openssl-3.0.x";
 const enginePath = path.join(process.cwd(), ".next", "standalone", "prisma-engine", engineName);
@@ -39,7 +54,7 @@ function configureDatabaseUrlFromDiscreteSecrets() {
   const password = process.env.DB_PASSWORD ?? "";
 
   if (!host || !database || !user) {
-    console.error("Cannot prepare database migrations: DB_HOST, DB_NAME, or DB_USER is missing.");
+    console.error("Cannot prepare database connection: DB_HOST, DB_NAME, or DB_USER is missing.");
     process.exit(1);
   }
 
@@ -55,7 +70,7 @@ function configureDatabaseUrlFromDiscreteSecrets() {
     `mysql://${encodeURIComponent(user)}:${encodeURIComponent(password)}` +
     `@${host}:${port}/${encodeURIComponent(database)}${tlsQuery}`;
 
-  console.log(`Using DB_* secrets for startup migrations: ${host}:${port}/${database}`);
+  console.log("Prepared database connection from DB_* configuration.");
 }
 
 if (!fs.existsSync(enginePath)) {
@@ -116,7 +131,7 @@ if (process.env.NODE_ENV === "production") {
     process.exit(1);
   }
   console.log("Auditing production Prisma migration history before any database mutation...");
-  const auditResult = spawnSync(process.execPath, [migrationHistoryAuditPath], {
+  const auditResult = spawnSync(process.execPath, [migrationHistoryAuditPath, ...(preflightOnly ? ["--require-current"] : [])], {
     cwd: process.cwd(),
     env: process.env,
     stdio: "inherit"
@@ -125,6 +140,11 @@ if (process.env.NODE_ENV === "production") {
     console.error(`Production migration history audit failed with status ${auditResult.status ?? "unknown"}.`);
     process.exit(auditResult.status ?? 1);
   }
+}
+
+if (preflightOnly) {
+  console.log("GoDaddy preflight passed. No migration, recovery, or web server was started.");
+  process.exit(0);
 }
 
 if (process.env.NCI_RECOVER_NCI074 === "1") {

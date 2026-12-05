@@ -56,3 +56,21 @@ Current production runtime is a request-driven Next.js standalone Node process o
 
 ## Evidence required for release record
 Capture the exact Git SHA, CI run, Secret Safety run, migration result, backup timestamp/reference, TLS mode, smoke-test result, and operator/date. Never record secret values.
+
+## GoDaddy one-off preflight without database changes
+
+On the exact built candidate, use an authorized one-off hosting shell with that
+environment's existing secrets. Do not change the app's serve command, open an
+idle Preview, or restart Published to run this check.
+
+```sh
+NODE_ENV=production node scripts/start-godaddy.mjs --preflight-only
+```
+
+This checks the runtime configuration, reads migration metadata, and exits.
+It does not run migrations, recovery, or the web server. A pending migration is
+a blocker in this mode. A PASS does not deploy the application or change the
+normal startup contract: `npm start` still uses the standard production release
+process. If the host cannot run a one-off command safely, stop rather than
+publishing or copying database credentials to another service. This check does
+not replace the release checklist or a verified backup.
