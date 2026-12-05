@@ -3,7 +3,7 @@
 This checklist is a mandatory production preflight. It does not authorize deployment; NCI-074 remains the release gate.
 
 ## Automated environment blockers
-Run `npm run release:gate` with the exact production environment before migrations. Production startup also runs this gate automatically before `prisma migrate deploy`.
+Run `npm run release:gate` with the exact production environment before migrations. GoDaddy startup runs this gate automatically before checking the existing schema.
 
 The gate requires:
 - strong non-placeholder `NEXTAUTH_SECRET` (32+ characters);
@@ -21,7 +21,7 @@ The TLS flag is an operational assertion: hosting/database configuration must ac
 `prisma/seed.cjs` is development/demo data and MUST NOT be executed against production. Do not run `npm run prisma:seed` during production provisioning, startup, migration, recovery, or deployment.
 
 ## Migrations
-Production startup runs the release gate before `prisma migrate deploy`. Never run `prisma migrate dev` in production. Recovery flags are exceptional, guarded operations and must be disabled for normal release.
+GoDaddy default startup (`npm start`) runs the runtime gate and the strict read-only migration audit, then starts Next.js without invoking Prisma migrate deploy or recovery. Missing or divergent history blocks startup. If a future release needs migrations, use a separately approved maintenance window; `npm run start:with-migrations` retains the explicit legacy migration-plus-start path. Never run `prisma migrate dev` in production. Recovery flags are exceptional, guarded operations and must be disabled for normal release.
 
 ## Role and tenant smoke test
 Before opening traffic, verify with non-demo accounts:
@@ -70,7 +70,7 @@ NODE_ENV=production node scripts/start-godaddy.mjs --preflight-only
 This checks the runtime configuration, reads migration metadata, and exits.
 It does not run migrations, recovery, or the web server. A pending migration is
 a blocker in this mode. A PASS does not deploy the application or change the
-normal startup contract: `npm start` still uses the standard production release
-process. If the host cannot run a one-off command safely, stop rather than
+normal startup contract: `npm start` verifies the existing schema before opening
+the server. If the host cannot run a one-off command safely, stop rather than
 publishing or copying database credentials to another service. This check does
 not replace the release checklist or a verified backup.

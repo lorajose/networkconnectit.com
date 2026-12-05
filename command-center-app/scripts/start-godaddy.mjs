@@ -4,16 +4,18 @@ import { spawnSync } from "node:child_process";
 
 const args = process.argv.slice(2);
 const preflightOnly = args.length === 1 && args[0] === "--preflight-only";
-if (args.length > 0 && !preflightOnly) {
-  console.error("Usage: node scripts/start-godaddy.mjs [--preflight-only]");
+const existingSchemaOnly = args.length === 1 && args[0] === "--existing-schema-only";
+const strictAudit = preflightOnly || existingSchemaOnly;
+if (args.length > 0 && !strictAudit) {
+  console.error("Usage: node scripts/start-godaddy.mjs [--preflight-only|--existing-schema-only]");
   process.exit(1);
 }
-if (preflightOnly && (process.env.NODE_ENV !== "production" || !["production", "preview"].includes((process.env.NCI_RUNTIME_ENV ?? "production").trim().toLowerCase()))) {
-  console.error("GoDaddy preflight requires the Published or Preview production-mode environment.");
+if (strictAudit && (process.env.NODE_ENV !== "production" || !["production", "preview"].includes((process.env.NCI_RUNTIME_ENV ?? "production").trim().toLowerCase()))) {
+  console.error("GoDaddy strict startup requires the Published or Preview production-mode environment.");
   process.exit(1);
 }
-if (preflightOnly && ["NCI_RECOVER_NCI074", "NCI_RECOVER_NCI049", "NCI_RECOVER_ALERT_SCHEMA"].some((name) => process.env[name] === "1")) {
-  console.error("GoDaddy preflight requires all database recovery flags to be disabled.");
+if (strictAudit && ["NCI_RECOVER_NCI074", "NCI_RECOVER_NCI049", "NCI_RECOVER_ALERT_SCHEMA"].some((name) => process.env[name] === "1")) {
+  console.error("GoDaddy strict startup requires all database recovery flags to be disabled.");
   process.exit(1);
 }
 
@@ -131,7 +133,7 @@ if (process.env.NODE_ENV === "production") {
     process.exit(1);
   }
   console.log("Auditing production Prisma migration history before any database mutation...");
-  const auditResult = spawnSync(process.execPath, [migrationHistoryAuditPath, ...(preflightOnly ? ["--require-current"] : [])], {
+  const auditResult = spawnSync(process.execPath, [migrationHistoryAuditPath, ...(strictAudit ? ["--require-current"] : [])], {
     cwd: process.cwd(),
     env: process.env,
     stdio: "inherit"
@@ -147,62 +149,66 @@ if (preflightOnly) {
   process.exit(0);
 }
 
-if (process.env.NCI_RECOVER_NCI074 === "1") {
-  if (!fs.existsSync(nci074RecoveryPath)) {
-    console.error(`NCI-074 recovery script not found: ${nci074RecoveryPath}`);
-    process.exit(1);
+if (existingSchemaOnly) {
+  console.log("Existing schema verified. Skipping Prisma migrations and recovery.");
+} else {
+  if (process.env.NCI_RECOVER_NCI074 === "1") {
+    if (!fs.existsSync(nci074RecoveryPath)) {
+      console.error(`NCI-074 recovery script not found: ${nci074RecoveryPath}`);
+      process.exit(1);
+    }
+
+    console.log("NCI_RECOVER_NCI074=1: running guarded NCI-074 partial migration recovery before migrate deploy...");
+    const recoveryResult = spawnSync(process.execPath, [nci074RecoveryPath], {
+      cwd: process.cwd(),
+      env: process.env,
+      stdio: "inherit"
+    });
+
+    if (recoveryResult.status !== 0) {
+      console.error(`NCI-074 recovery failed with status ${recoveryResult.status ?? "unknown"}.`);
+      process.exit(recoveryResult.status ?? 1);
+    }
   }
 
-  console.log("NCI_RECOVER_NCI074=1: running guarded NCI-074 partial migration recovery before migrate deploy...");
-  const recoveryResult = spawnSync(process.execPath, [nci074RecoveryPath], {
-    cwd: process.cwd(),
-    env: process.env,
-    stdio: "inherit"
-  });
+  if (process.env.NCI_RECOVER_NCI049 === "1") {
+    if (!fs.existsSync(nci049RecoveryPath)) {
+      console.error(`NCI-049 recovery script not found: ${nci049RecoveryPath}`);
+      process.exit(1);
+    }
 
-  if (recoveryResult.status !== 0) {
-    console.error(`NCI-074 recovery failed with status ${recoveryResult.status ?? "unknown"}.`);
-    process.exit(recoveryResult.status ?? 1);
+    console.log("NCI_RECOVER_NCI049=1: running guarded NCI-049 migration recovery before migrate deploy...");
+    const recoveryResult = spawnSync(process.execPath, [nci049RecoveryPath], {
+      cwd: process.cwd(),
+      env: process.env,
+      stdio: "inherit"
+    });
+
+    if (recoveryResult.status !== 0) {
+      console.error(`NCI-049 recovery failed with status ${recoveryResult.status ?? "unknown"}.`);
+      process.exit(recoveryResult.status ?? 1);
+    }
   }
+
+  console.log(`Using Prisma schema engine: ${schemaEnginePath}`);
+  console.log("Applying pending Prisma migrations...");
+  const migrationResult = spawnSync(
+    process.execPath,
+    [prismaCliPath, "migrate", "deploy"],
+    {
+      cwd: process.cwd(),
+      env: process.env,
+      stdio: "inherit"
+    }
+  );
+
+  if (migrationResult.status !== 0) {
+    console.error(`Prisma migrate deploy failed with status ${migrationResult.status ?? "unknown"}.`);
+    process.exit(migrationResult.status ?? 1);
+  }
+
+  console.log("Prisma migrations are up to date.");
 }
-
-if (process.env.NCI_RECOVER_NCI049 === "1") {
-  if (!fs.existsSync(nci049RecoveryPath)) {
-    console.error(`NCI-049 recovery script not found: ${nci049RecoveryPath}`);
-    process.exit(1);
-  }
-
-  console.log("NCI_RECOVER_NCI049=1: running guarded NCI-049 migration recovery before migrate deploy...");
-  const recoveryResult = spawnSync(process.execPath, [nci049RecoveryPath], {
-    cwd: process.cwd(),
-    env: process.env,
-    stdio: "inherit"
-  });
-
-  if (recoveryResult.status !== 0) {
-    console.error(`NCI-049 recovery failed with status ${recoveryResult.status ?? "unknown"}.`);
-    process.exit(recoveryResult.status ?? 1);
-  }
-}
-
-console.log(`Using Prisma schema engine: ${schemaEnginePath}`);
-console.log("Applying pending Prisma migrations...");
-const migrationResult = spawnSync(
-  process.execPath,
-  [prismaCliPath, "migrate", "deploy"],
-  {
-    cwd: process.cwd(),
-    env: process.env,
-    stdio: "inherit"
-  }
-);
-
-if (migrationResult.status !== 0) {
-  console.error(`Prisma migrate deploy failed with status ${migrationResult.status ?? "unknown"}.`);
-  process.exit(migrationResult.status ?? 1);
-}
-
-console.log("Prisma migrations are up to date.");
 
 const hostname = "0.0.0.0";
 const port = process.env.PORT ?? "3000";
