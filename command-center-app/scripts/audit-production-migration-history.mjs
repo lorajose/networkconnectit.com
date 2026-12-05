@@ -4,6 +4,13 @@ import { resolve } from "node:path";
 import { PrismaClient } from "@prisma/client";
 import { auditLegacyAlert, legacyAlertMigration } from "./legacy-alert-history.mjs";
 
+const args = process.argv.slice(2);
+const requireCurrent = args.length === 1 && args[0] === "--require-current";
+if (args.length > 0 && !requireCurrent) {
+  console.error("Usage: node scripts/audit-production-migration-history.mjs [--require-current]");
+  process.exit(1);
+}
+
 const prisma = new PrismaClient();
 
 function fail(message) {
@@ -69,12 +76,14 @@ try {
       }
     }
 
+    let pendingCount = 0;
     for (const migrationName of localMigrations) {
       const expectedChecksum = localChecksum(migrationName);
       const migrationRows = rowsByName.get(migrationName) ?? [];
       const appliedRows = migrationRows.filter((row) => row.finishedAt && !row.rolledBackAt);
 
       if (appliedRows.length === 0) {
+        pendingCount += 1;
         console.log(`Migration history audit: ${migrationName} is pending for this database.`);
         continue;
       }
@@ -86,6 +95,10 @@ try {
       if (appliedRows.some((row) => row.checksum !== expectedChecksum)) {
         fail(`${migrationName} checksum differs from the migration.sql currently in this release`);
       }
+    }
+
+    if (requireCurrent && pendingCount > 0) {
+      fail(`${pendingCount} pending migration(s); this release is not ready for startup without database changes`);
     }
   }
 } catch (error) {
