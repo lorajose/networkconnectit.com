@@ -253,11 +253,11 @@ export function AuthShell({ children }: { children: ReactNode }) {
                   <span>networkconnectit@gmail.com</span>
                 </a>
                 <a
-                  href="tel:+19174037129"
+                  href="tel:+16313066724"
                   className="flex items-start gap-3 transition-colors hover:text-sky-700"
                 >
                   <Phone className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>+1 917 403 7129 ingles and espanol</span>
+                  <span>+1 631 306 6724 ingles and espanol</span>
                 </a>
               </div>
 
