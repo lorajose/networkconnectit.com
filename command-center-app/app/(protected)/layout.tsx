@@ -1,3 +1,4 @@
+import { isBillingEnabled } from "@/lib/billing-mode";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
@@ -20,7 +21,7 @@ export default async function ProtectedLayout({
   children: ReactNode;
 }) {
   const user = await requireUser();
-  const subscription = user.organizationId
+  const subscription = isBillingEnabled() && user.organizationId
     ? await getSubscriptionExperienceSummaryForActor({
         role: user.role,
         organizationId: user.organizationId

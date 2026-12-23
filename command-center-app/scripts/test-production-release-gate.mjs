@@ -5,6 +5,7 @@ const base = {
   ...process.env,
   NODE_ENV: "production",
   NCI_RUNTIME_ENV: "production",
+  NCI_BILLING_MODE: "live",
   NCI_PREVIEW_ORIGIN: "",
   NEXTAUTH_SECRET: "ci-production-auth-key-8f4c2a7d91b6e305",
   NEXTAUTH_URL: "https://command.networkconnectit.com/api/auth",
@@ -121,3 +122,31 @@ for (const overrides of [
   assert.notEqual(result.status, 0, `Unsafe Preview configuration accepted: ${JSON.stringify(overrides)}`);
 }
 console.log("PASS Preview gate: explicit environment, exact HTTPS origin, test-only Stripe and retained security checks.");
+
+const internalOnlyConfig = {
+  NCI_BILLING_MODE: "internal-only",
+  STRIPE_SECRET_KEY: "", STRIPE_SUBSCRIPTION_WEBHOOK_SECRET: "",
+  STRIPE_PROJECT_PASS_WEBHOOK_SECRET: "", STRIPE_PRO_PRICE_ID: "",
+  STRIPE_BUSINESS_PRICE_ID: ""
+};
+const internalOnly = gate(internalOnlyConfig);
+assert.equal(internalOnly.status, 0, internalOnly.stderr);
+assert.match(internalOnly.stderr, /Internal-only operational mode/);
+assert.equal(gate({ ...previewConfig, ...internalOnlyConfig }).status, 0);
+for (const overrides of [
+  { NCI_DATABASE_TLS_MODE: "" },
+  { DATABASE_URL: "mysql://ci:ci@db.example.internal:3306/command_center" },
+  { NEXTAUTH_SECRET: "" },
+  { NEXTAUTH_URL: "https://other.example.com/api/auth" },
+  { BID_PRIVATE_STORAGE_ROOT: "public" },
+  { NCI_ALLOW_DEMO_SEED: "true" },
+  { ENABLE_FIRST_ADMIN_BOOTSTRAP: "true" },
+  { NCI_RECOVER_NCI049: "1" },
+  { NCI_BILLING_MODE: "internal" }
+]) {
+  const r = gate({ ...internalOnlyConfig, ...overrides });
+  assert.notEqual(r.status, 0, "Unsafe internal mode configuration accepted");
+}
+assert.notEqual(gate({ ...internalOnlyConfig, NCI_BILLING_MODE: "" }).status, 0,
+  "Unset mode must default to live and demand real Stripe");
+console.log("PASS internal-only gate: no billing secrets needed; all other production safeguards retained.");

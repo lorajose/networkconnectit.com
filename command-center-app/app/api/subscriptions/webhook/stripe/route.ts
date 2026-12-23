@@ -1,3 +1,4 @@
+import { billingDisabledResponse } from "@/lib/billing-http";
 import { NextResponse } from "next/server";
 
 import { applyVerifiedSubscriptionEvent } from "@/lib/contractor-os/subscription-repository";
@@ -14,6 +15,8 @@ export const runtime = "nodejs";
  * any subscription state reaches persistence.
  */
 export async function POST(request: Request) {
+  const disabled = billingDisabledResponse();
+  if (disabled) return disabled;
   const providerResolution = resolveSubscriptionPaymentProvider();
   if (!providerResolution.configured) {
     return NextResponse.json(

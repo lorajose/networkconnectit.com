@@ -1,3 +1,4 @@
+import { isBillingEnabled } from "./billing-mode";
 import { Prisma, Role } from "@prisma/client";
 import { hash } from "bcryptjs";
 import { timingSafeEqual } from "crypto";
@@ -88,7 +89,7 @@ async function withFirstAdminBootstrapLock<T>(
 }
 
 export function isFirstAdminBootstrapEnabled() {
-  return isEnabledEnvironmentFlag(getBootstrapFlag());
+  return isBillingEnabled() && isEnabledEnvironmentFlag(getBootstrapFlag());
 }
 
 export async function getFirstAdminBootstrapAvailability(): Promise<FirstAdminBootstrapAvailability> {

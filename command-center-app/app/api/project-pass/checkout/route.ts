@@ -1,3 +1,4 @@
+import { billingDisabledResponse } from "@/lib/billing-http";
 import { NextResponse } from "next/server";
 
 import { requireApiRoles } from "@/lib/api-auth";
@@ -18,6 +19,8 @@ export const dynamic = "force-dynamic";
  * only; entitlement can be granted only by a later verified provider event.
  */
 export async function POST(request: Request) {
+  const disabled = billingDisabledResponse();
+  if (disabled) return disabled;
   const auth = await requireApiRoles(routeAccess.projects);
   if (!auth.ok) {
     return NextResponse.json({ ok: false }, { status: auth.status });

@@ -1,3 +1,4 @@
+import { isBillingEnabled } from "../billing-mode";
 export type ProjectPassStripeConfig = {
   secretKey: string;
   webhookSecret: string;
@@ -8,6 +9,7 @@ export type ProjectPassStripeConfigResolution =
   | { configured: false; reason: "STRIPE_NOT_CONFIGURED" };
 
 type ProjectPassStripeEnv = {
+  NCI_BILLING_MODE?: string;
   STRIPE_SECRET_KEY?: string;
   STRIPE_PROJECT_PASS_WEBHOOK_SECRET?: string;
 };
@@ -23,10 +25,14 @@ export function resolveProjectPassStripeConfig(
   env?: ProjectPassStripeEnv
 ): ProjectPassStripeConfigResolution {
   const source: ProjectPassStripeEnv = env ?? {
+    NCI_BILLING_MODE: process.env.NCI_BILLING_MODE,
     STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
     STRIPE_PROJECT_PASS_WEBHOOK_SECRET:
       process.env.STRIPE_PROJECT_PASS_WEBHOOK_SECRET,
   };
+  if (!isBillingEnabled(source.NCI_BILLING_MODE)) {
+    return { configured: false, reason: "STRIPE_NOT_CONFIGURED" };
+  }
   const secretKey = source.STRIPE_SECRET_KEY?.trim();
   const webhookSecret = source.STRIPE_PROJECT_PASS_WEBHOOK_SECRET?.trim();
 
