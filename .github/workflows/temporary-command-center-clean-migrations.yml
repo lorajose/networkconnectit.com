@@ -1,0 +1,69 @@
+name: Temporary Command Center Clean MySQL Migration Verification
+on:
+  push:
+    branches: ['test/command-center-clean-migrations-ed10834']
+    paths: ['.github/workflows/temporary-command-center-clean-migrations.yml']
+permissions:
+  contents: read
+jobs:
+  disposable-clean-mysql:
+    if: github.ref == 'refs/heads/test/command-center-clean-migrations-ed10834'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: disposable-test-root
+          MYSQL_DATABASE: command_center_clean_ci_test
+          MYSQL_USER: clean_migrations_ci
+          MYSQL_PASSWORD: disposable-ci-only
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    defaults:
+      run:
+        working-directory: command-center-app
+    env:
+      CI: 'true'
+      DATABASE_URL: mysql://clean_migrations_ci:disposable-ci-only@127.0.0.1:3306/command_center_clean_ci_test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Prove exact candidate parent and isolated target
+        run: |
+          test "$(git rev-parse HEAD^)" = "ed10834cd5dfef358c51ae211073acdded85a38c"
+          test "$DATABASE_URL" = "mysql://clean_migrations_ci:disposable-ci-only@127.0.0.1:3306/command_center_clean_ci_test"
+          test "$(find prisma/migrations -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq 37
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: command-center-app/package-lock.json
+      - run: npm ci
+      - run: npx prisma validate
+      - name: Apply exact 37 migration files from an empty database
+        run: npx prisma migrate deploy
+      - name: Prove migration status and verify checksums without mutation
+        run: |
+          npx prisma migrate status
+          node scripts/audit-production-migration-history.mjs --require-current
+      - name: Verify exact table count and zero users (no production seed)
+        run: |
+          node --input-type=module <<'NODE'
+          import { PrismaClient } from '@prisma/client';
+          const db = new PrismaClient();
+          try {
+            const count = async sql => Number((await db.$queryRawUnsafe(sql))[0].n);
+            const tables = await count("SELECT COUNT(*) n FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_TYPE='BASE TABLE'");
+            const history = await count("SELECT COUNT(*) n FROM _prisma_migrations WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL");
+            const users = await count("SELECT COUNT(*) n FROM User");
+            console.log({tables,history,users});
+            if(tables !== 97 || history !== 37 || users !== 0) process.exitCode = 1;
+          } finally { await db.$disconnect(); }
+          NODE
