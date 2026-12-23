@@ -30,6 +30,7 @@ function fixture(t) {
     export class PrismaClient {
       async $queryRawUnsafe(query) {
         console.log("[fixture] audit SELECT");
+        if (query.startsWith("SHOW SESSION STATUS")) return [{ Variable_name: "Ssl_cipher", Value: process.env.TEST_CIPHER ?? "TLS_AES_256_GCM_SHA384" }];
         if (query.startsWith("SELECT COUNT")) return [{ count: 1 }];
         if (!query.startsWith("SELECT id, migration_name")) throw new Error("Unexpected query");
         return JSON.parse(process.env.TEST_ROWS);
@@ -39,7 +40,7 @@ function fixture(t) {
   `);
   put("scripts/production-release-gate.mjs", 'console.log("[fixture] runtime gate"); process.exitCode = Number(process.env.TEST_GATE_STATUS || "0");');
   put(`prisma/migrations/${migration}/migration.sql`, sql);
-  for (const name of ["start-godaddy.mjs", "audit-production-migration-history.mjs", "legacy-alert-history.mjs"]) {
+  for (const name of ["start-godaddy.mjs", "audit-production-migration-history.mjs", "legacy-alert-history.mjs", "database-tls.mjs"]) {
     copyFileSync(path.join(source, name), path.join(cwd, "scripts", name));
   }
   return (options = {}) => {
@@ -47,7 +48,7 @@ function fixture(t) {
     const r = spawnSync(process.execPath, ["scripts/start-godaddy.mjs", ...args], {
       cwd,
       encoding: "utf8",
-      env: { PATH: process.env.PATH, NODE_ENV: "production", NCI_RUNTIME_ENV: "production", DATABASE_URL: "mysql://fixture:fixture@database.invalid/test", TEST_ROWS: JSON.stringify(rows), ...env }
+      env: { PATH: process.env.PATH, NODE_ENV: "production", NCI_RUNTIME_ENV: "production", NCI_DATABASE_TLS_MODE: "required", DATABASE_URL: "mysql://fixture:fixture@database.invalid/test", TEST_ROWS: JSON.stringify(rows), ...env }
     });
     assert.ifError(r.error);
     return { status: r.status, output: r.stdout + r.stderr };
@@ -122,4 +123,12 @@ test("GoDaddy npm start uses the existing-schema-only path and only launches Nex
     assert.equal(result.status, 1, result.output);
     assertDidNotStart(result);
   }
+});
+
+test("GoDaddy strict startup rejects a nonencrypted session before migration reads or server startup", (t) => {
+  const r = fixture(t)({ env: { TEST_CIPHER: "" } });
+  assert.equal(r.status, 1, r.output);
+  assert.match(r.output, /MySQL session is not encrypted/);
+  assert.doesNotMatch(r.output, /verified encrypted MySQL session/);
+  assertDidNotStart(r);
 });

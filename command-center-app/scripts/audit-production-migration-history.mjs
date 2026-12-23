@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { PrismaClient } from "@prisma/client";
+import { requireEncryptedDatabaseSession } from "./database-tls.mjs";
 import { auditLegacyAlert, legacyAlertMigration } from "./legacy-alert-history.mjs";
 
 const args = process.argv.slice(2);
@@ -34,6 +35,9 @@ function localChecksum(migrationName) {
 }
 
 try {
+  if (await requireEncryptedDatabaseSession(prisma, process.env)) {
+    console.log("Migration history audit: verified encrypted MySQL session (read-only)");
+  }
   const tableRows = await prisma.$queryRawUnsafe(
     "SELECT COUNT(*) AS count FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '_prisma_migrations'"
   );
