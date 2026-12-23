@@ -1,5 +1,5 @@
 "use client";
-import { useState, type ReactNode } from "react";
+import { createContext, useContext, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { withAppBasePath } from "@/lib/app-paths";
 import "./auth-public-shell.css";
@@ -24,6 +24,10 @@ const socialLinks = [
   ["https://www.linkedin.com/in/network-connectit-6095b23a7/", "LinkedIn"]
 ] as const;
 
+const AuthLocaleContext = createContext(false);
+export function useAuthLocale() { return useContext(AuthLocaleContext); }
+export function AuthLocaleText({en, es}: {en: string; es: string}) {return useAuthLocale() ? es : en;}
+
 export function AuthShell({ children }: { children: ReactNode }) {
   const [spanish, setSpanish] = useState(false);
   const t = (en: string, es: string) => spanish ? es : en;
@@ -32,7 +36,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
       height={100} width={300} unoptimized />
   );
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <AuthLocaleContext.Provider value={spanish}><div className="min-h-screen bg-background text-foreground">
       <a className="nci-skip" href="#auth-main">{t("Skip to content", "Ir al contenido")}</a>
       <header className="nci-header" lang={spanish ? "es" : "en"}>
         <div className="nci-wrap nci-bar">
@@ -56,7 +60,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
       </header>
       <div className="relative" id="auth-main" tabIndex={-1}>
         <div className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.16),_transparent_60%)]" />
-        <div className="relative">{children}</div>
+        <div className="relative" lang={spanish ? "es" : "en"}>{children}</div>
       </div>
       <footer className="nci-footer" lang={spanish ? "es" : "en"}>
         <div className="nci-wrap nci-footer-grid">
@@ -87,6 +91,6 @@ export function AuthShell({ children }: { children: ReactNode }) {
         </div>
         <div className="nci-copyright"><div className="nci-wrap">© NetworkConnectIT. {t("All rights reserved.", "Todos los derechos reservados.")}</div></div>
       </footer>
-    </div>
+    </div></AuthLocaleContext.Provider>
   );
 }
