@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
+import { prepareDatabaseUrl } from "./database-tls.mjs";
 
 const args = process.argv.slice(2);
 const preflightOnly = args.length === 1 && args[0] === "--preflight-only";
@@ -32,47 +33,16 @@ const productionReleaseGatePath = path.join(process.cwd(), "scripts", "productio
 const migrationHistoryAuditPath = path.join(process.cwd(), "scripts", "audit-production-migration-history.mjs");
 
 function configureDatabaseUrlFromDiscreteSecrets() {
-  const rawDatabaseUrl = process.env.DATABASE_URL?.trim() ?? "";
-
-  let pointsToLoopback = false;
-  if (rawDatabaseUrl) {
-    try {
-      const parsed = new URL(rawDatabaseUrl);
-      pointsToLoopback =
-        parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1";
-    } catch {
-      pointsToLoopback = false;
-    }
-  }
-
-  if (rawDatabaseUrl && !pointsToLoopback) {
-    return;
-  }
-
-  const host = process.env.DB_HOST?.trim();
-  const port = process.env.DB_PORT?.trim() || "3306";
-  const database = process.env.DB_NAME?.trim();
-  const user = process.env.DB_USER?.trim();
-  const password = process.env.DB_PASSWORD ?? "";
-
-  if (!host || !database || !user) {
-    console.error("Cannot prepare database connection: DB_HOST, DB_NAME, or DB_USER is missing.");
+  try {
+    const { databaseUrl, source } = prepareDatabaseUrl(process.env);
+    process.env.DATABASE_URL = databaseUrl;
+    console.log(source === "discrete"
+      ? "Prepared database connection from DB_* configuration."
+      : "Prepared existing database connection using the configured TLS policy.");
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : "Cannot prepare database connection.");
     process.exit(1);
   }
-
-  const tlsMode = (process.env.NCI_DATABASE_TLS_MODE ?? "").trim().toLowerCase();
-  const tlsQuery =
-    tlsMode === "verify-identity" || tlsMode === "verify-ca"
-      ? "?sslaccept=strict"
-      : tlsMode === "required"
-        ? "?sslaccept=accept_invalid_certs"
-        : "";
-
-  process.env.DATABASE_URL =
-    `mysql://${encodeURIComponent(user)}:${encodeURIComponent(password)}` +
-    `@${host}:${port}/${encodeURIComponent(database)}${tlsQuery}`;
-
-  console.log("Prepared database connection from DB_* configuration.");
 }
 
 if (!fs.existsSync(enginePath)) {

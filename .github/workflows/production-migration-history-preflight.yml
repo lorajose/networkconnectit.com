@@ -43,27 +43,11 @@ jobs:
       - name: Prepare database URL without printing secrets
         shell: bash
         run: |
-          node <<'NODE'
-          const fs = require("node:fs");
-          const raw = (process.env.DATABASE_URL || "").trim();
-          let usable = false;
-          if (raw) {
-            try {
-              const parsed = new URL(raw);
-              usable = parsed.hostname !== "localhost" && parsed.hostname !== "127.0.0.1";
-            } catch {}
-          }
-          if (usable) process.exit(0);
-          const host=(process.env.DB_HOST||"").trim();
-          const port=(process.env.DB_PORT||"3306").trim();
-          const db=(process.env.DB_NAME||"").trim();
-          const user=(process.env.DB_USER||"").trim();
-          const password=process.env.DB_PASSWORD||"";
-          if(!host||!db||!user) throw new Error("Persistent database configuration is incomplete");
-          const tls=(process.env.NCI_DATABASE_TLS_MODE||"").trim().toLowerCase();
-          const query=tls==="verify-identity"||tls==="verify-ca"?"?sslaccept=strict":tls==="required"?"?sslaccept=accept_invalid_certs":"";
-          const url=`mysql://${encodeURIComponent(user)}:${encodeURIComponent(password)}@${host}:${port}/${encodeURIComponent(db)}${query}`;
-          fs.appendFileSync(process.env.GITHUB_ENV, `DATABASE_URL=${url}\n`);
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          import { prepareDatabaseUrl } from "./scripts/database-tls.mjs";
+          const { databaseUrl } = prepareDatabaseUrl(process.env);
+          fs.appendFileSync(process.env.GITHUB_ENV, `DATABASE_URL=${databaseUrl}\n`);
           NODE
 
       - name: Run read-only migration history audit
