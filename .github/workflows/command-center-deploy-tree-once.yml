@@ -1,4 +1,4 @@
-name: Create isolated Command Center deploy branch
+name: Update isolated Command Center deploy branch
 on:
   push:
     branches: [automation/command-center-deploy-tree]
@@ -16,23 +16,22 @@ jobs:
       - name: Retrieve exact verified official release artifact
         uses: actions/download-artifact@v4
         with:
-          name: godaddy-release-ec3bf296beb2d87bc38f48c3cf68d94aee1f9fb7
-          run-id: 51421224231
+          name: godaddy-release-75a67b5c135c8aec5bc709cd473f14c38175317f
+          run-id: 51427869654
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/cc-source
-      - name: Create only new exact app-only deploy branch
+      - name: Fast-forward only exact app-only deploy branch
         shell: bash
         run: |
           set -euo pipefail
-          sha=ec3bf296beb2d87bc38f48c3cf68d94aee1f9fb7
-          digest=e687af2fc94c227ce07502a97fc61876d186e5d9776e6b4818469f079a6e3602
+          sha=75a67b5c135c8aec5bc709cd473f14c38175317f
+          digest=606e3b4e8997c5b6631958a20971cac8a61b33284a0478fed6b99063056f2adf
           target=refs/heads/deploy/command-center-godaddy
           git cat-file -e "$sha^{commit}"
-          if git ls-remote --exit-code --heads origin "$target" >/dev/null; then
-            echo "Target already exists; refusing to overwrite"; exit 1
-          else
-            test "$?" = 2
-          fi
+          old=20ebce8213ddabbfa4ea84a77aafed11733e3833
+          test "$(git ls-remote --heads origin "$target" | cut -f1)" = "$old"
+          git fetch origin "$target"
+          git cat-file -e "$old^{commit}"
           root="$(mktemp -d)"
           index="$(mktemp)"
           rm "$index"
@@ -54,9 +53,11 @@ jobs:
           tree="$(GIT_INDEX_FILE="$index" git write-tree)"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git config user.name "github-actions[bot]"
-          commit="$(printf 'Command Center app-only source from official package %s\n' "$sha" | git commit-tree "$tree")"
+          commit="$(printf 'Command Center app-only source from official package %s\n' "$sha" | git commit-tree "$tree" -p "$old")"
           test "$(git show "$commit:RELEASE_SHA.txt")" = "$sha"
-          git archive "$commit" | tar -x -C "$(mktemp -d)"
+          compare="$(mktemp -d)"
+          git archive "$commit" | tar -x -C "$compare"
+          diff -qr "$root" "$compare"
           echo "Verified app-only commit $commit from ZIP $digest"
           git push origin "$commit:$target"
           git ls-remote --heads origin "$target"
