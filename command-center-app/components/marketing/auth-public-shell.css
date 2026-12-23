@@ -50,3 +50,7 @@
 
 /* On compact screens anchor disclosure below the whole header, not a wrapped row. */
 @media(max-width:46rem){.nci-nav details{position:static}.nci-menu{inset:100% 1rem auto auto;max-width:calc(100vw - 2rem)}}
+
+/* Keep the skip link truly invisible until keyboard focus; full-page capture should not expose it. */
+.nci-skip:not(:focus){opacity:0;pointer-events:none}.nci-skip:focus{opacity:1;pointer-events:auto}
+@media(max-width:26rem){.nci-bar{gap:.4rem}.nci-brand img{width:5.15rem}.nci-nav summary{font-size:.78rem}.nci-cta{font-size:.74rem;padding-inline:.58rem}.nci-shell-locale{font-size:.68rem;padding:.32rem}}
