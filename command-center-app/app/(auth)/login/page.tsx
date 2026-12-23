@@ -46,8 +46,8 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
-      <div className="grid w-full gap-10 lg:grid-cols-[1.1fr_0.9fr]">
-        <div className="space-y-6">
+      <div className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+        <div className="min-w-0 space-y-6">
           <div className="relative overflow-hidden rounded-[2rem] border border-border/70 bg-card/70 p-6 shadow-[0_24px_80px_rgba(8,15,31,0.22)] sm:p-8">
             <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(56,189,248,0.16),_transparent_38%),radial-gradient(circle_at_bottom_right,_rgba(14,165,233,0.12),_transparent_32%)]" />
             <div className="pointer-events-none absolute inset-0 opacity-70">
@@ -63,7 +63,7 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
             <div className="relative space-y-6">
               <Badge variant="outline"><AuthLocaleText en="Client Operations Portal" es="Portal de operaciones para clientes" /></Badge>
               <div className="space-y-4">
-                <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
+                <h1 className="break-words text-3xl font-semibold tracking-tight sm:text-5xl">
                   NetworkConnectIT Security Command Center
                 </h1>
                 <p className="max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
