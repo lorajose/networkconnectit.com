@@ -33,10 +33,27 @@ jobs:
           set -euo pipefail
           npx next start -H 127.0.0.1 -p 3000 >/tmp/cc-alias.log 2>&1 &
           for i in {1..45}; do curl -fsS http://127.0.0.1:3000/api/health >/dev/null && break; sleep 2; done
-          curl -fsS http://127.0.0.1:3000/overview -o /tmp/cc-alias-body; grep -q 'One Command Center' /tmp/cc-alias-body
-          curl -fsSL http://127.0.0.1:3000/index.html -o /tmp/cc-alias-body; grep -q 'One Command Center' /tmp/cc-alias-body
-          curl -sSI http://127.0.0.1:3000/index.html | grep -i '^location: /overview'
-          curl -fsS http://127.0.0.1:3000/ -o /tmp/cc-alias-body; grep -q 'One Command Center' /tmp/cc-alias-body
-          curl -fsS http://127.0.0.1:3000/login -o /tmp/cc-alias-body; grep -q 'Sign in to Command Center' /tmp/cc-alias-body
-          curl -sSI http://127.0.0.1:3000/dashboard | grep -i '^location: .*login'
-          curl -sS http://127.0.0.1:3000/api/project-pass/access | grep -q 'BILLING_DISABLED'
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          const origin='http://127.0.0.1:3000';
+          for(const path of ['/overview','/index.html','/']){
+            const res=await fetch(origin+path);
+            const body=await res.text();
+            assert.equal(res.status,200,path+' status');
+            assert(body.includes('One Command Center'),path+' landing content');
+            console.log(path+' rendered');
+          }
+          const alias=await fetch(origin+'/index.html',{redirect:'manual'});
+          assert([307,308].includes(alias.status),'/index.html redirect status '+alias.status);
+          assert(new URL(alias.headers.get('location'),origin).pathname==='/overview','legacy alias target');
+          const login=await fetch(origin+'/login');
+          assert.equal(login.status,200,'login status');
+          assert((await login.text()).includes('Sign in to Command Center'),'login form content');
+          const dashboard=await fetch(origin+'/dashboard',{redirect:'manual'});
+          assert([307,308,302].includes(dashboard.status),'dashboard authenticated redirect');
+          assert(new URL(dashboard.headers.get('location'),origin).pathname==='/login','dashboard redirect target');
+          const billing=await fetch(origin+'/api/project-pass/access');
+          assert.equal(billing.status,404);
+          assert.equal((await billing.json()).code,'BILLING_DISABLED');
+          console.log('Overview alias, login, dashboard and billing gates verified');
+          JS
