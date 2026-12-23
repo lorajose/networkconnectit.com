@@ -33,10 +33,10 @@ jobs:
           set -euo pipefail
           npx next start -H 127.0.0.1 -p 3000 >/tmp/cc-alias.log 2>&1 &
           for i in {1..45}; do curl -fsS http://127.0.0.1:3000/api/health >/dev/null && break; sleep 2; done
-          curl -fsS http://127.0.0.1:3000/overview | grep -q 'One Command Center'
-          curl -fsSL http://127.0.0.1:3000/index.html | grep -q 'One Command Center'
+          curl -fsS http://127.0.0.1:3000/overview -o /tmp/cc-alias-body; grep -q 'One Command Center' /tmp/cc-alias-body
+          curl -fsSL http://127.0.0.1:3000/index.html -o /tmp/cc-alias-body; grep -q 'One Command Center' /tmp/cc-alias-body
           curl -sSI http://127.0.0.1:3000/index.html | grep -i '^location: /overview'
-          curl -fsS http://127.0.0.1:3000/ | grep -q 'One Command Center'
-          curl -fsS http://127.0.0.1:3000/login | grep -q 'Sign in to Command Center'
+          curl -fsS http://127.0.0.1:3000/ -o /tmp/cc-alias-body; grep -q 'One Command Center' /tmp/cc-alias-body
+          curl -fsS http://127.0.0.1:3000/login -o /tmp/cc-alias-body; grep -q 'Sign in to Command Center' /tmp/cc-alias-body
           curl -sSI http://127.0.0.1:3000/dashboard | grep -i '^location: .*login'
           curl -sS http://127.0.0.1:3000/api/project-pass/access | grep -q 'BILLING_DISABLED'
