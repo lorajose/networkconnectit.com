@@ -2,10 +2,10 @@ name: Create isolated Command Center deploy branch
 on:
   push:
     branches: [automation/command-center-deploy-tree]
-    paths:
-      - '.github/workflows/command-center-deploy-tree-once.yml'
+    paths: ['.github/workflows/command-center-deploy-tree-once.yml']
 permissions:
   contents: write
+  actions: read
 jobs:
   generate:
     runs-on: ubuntu-24.04
@@ -13,11 +13,19 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Retrieve exact verified official release artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: godaddy-release-ec3bf296beb2d87bc38f48c3cf68d94aee1f9fb7
+          run-id: 51421224231
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/cc-source
       - name: Create only new exact app-only deploy branch
         shell: bash
         run: |
           set -euo pipefail
           sha=ec3bf296beb2d87bc38f48c3cf68d94aee1f9fb7
+          digest=e687af2fc94c227ce07502a97fc61876d186e5d9776e6b4818469f079a6e3602
           target=refs/heads/deploy/command-center-godaddy
           git cat-file -e "$sha^{commit}"
           if git ls-remote --exit-code --heads origin "$target" >/dev/null; then
@@ -28,23 +36,27 @@ jobs:
           root="$(mktemp -d)"
           index="$(mktemp)"
           rm "$index"
-          git archive "$sha:command-center-app" | tar -x -C "$root"
-          # Match the official release package exclusions.
-          find "$root" -type d \( -name 'node_modules' -o -name '.next' -o -name '.security-test-build' -o -name '.git*' \) -prune -exec rm -rf {} +
-          find "$root" -type f \( -name '.env*' -o -name '.git*' -o -name '*.log' \) -delete
-          printf '%s\n' "$sha" > "$root/RELEASE_SHA.txt"
+          zip="$RUNNER_TEMP/cc-source/networkconnectit-command-center-godaddy-$sha.zip"
+          printf '%s  %s\n' "$digest" "$zip" | sha256sum -c -
+          unzip -q "$zip" -d "$root"
+          test "$(cat "$root/RELEASE_SHA.txt")" = "$sha"
           test -f "$root/package.json"
           test -f "$root/package-lock.json"
           test -f "$root/scripts/start-godaddy.mjs"
-          test -f "$root/.airo/config.json"
+          test -f "$root/prisma/schema.prisma"
+          ! find "$root" -type f \( -name '.env*' -o -name '*.log' \) -print -quit | grep -q .
+          ! test -d "$root/.github"
+          ! test -d "$root/node_modules"
+          ! test -d "$root/.next"
           node -e 'const p=require(process.argv[1]);if(p.scripts.start!=="node scripts/start-godaddy.mjs --existing-schema-only")process.exit(1)' "$root/package.json"
           GIT_INDEX_FILE="$index" git read-tree --empty
-          GIT_INDEX_FILE="$index" GIT_WORK_TREE="$root" git add -A -f -- .
+          GIT_INDEX_FILE="$index" GIT_DIR="$GITHUB_WORKSPACE/.git" GIT_WORK_TREE="$root" git -C "$root" add -A -f -- .
           tree="$(GIT_INDEX_FILE="$index" git write-tree)"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git config user.name "github-actions[bot]"
-          commit="$(printf 'Command Center app-only source from %s\n' "$sha" | git commit-tree "$tree")"
+          commit="$(printf 'Command Center app-only source from official package %s\n' "$sha" | git commit-tree "$tree")"
           test "$(git show "$commit:RELEASE_SHA.txt")" = "$sha"
-          # The only remote reference this workflow can modify is an absent deploy branch.
+          git archive "$commit" | tar -x -C "$(mktemp -d)"
+          echo "Verified app-only commit $commit from ZIP $digest"
           git push origin "$commit:$target"
           git ls-remote --heads origin "$target"
