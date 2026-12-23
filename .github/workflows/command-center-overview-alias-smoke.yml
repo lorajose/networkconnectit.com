@@ -1,0 +1,42 @@
+name: Verify Command Center public overview alias
+on:
+  pull_request:
+    paths:
+      - 'command-center-app/app/overview/**'
+      - 'command-center-app/app/index.html/**'
+      - '.github/workflows/command-center-overview-alias-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: command-center-app
+    env:
+      DATABASE_URL: mysql://ci:ci@127.0.0.1:3306/isolated_unused_ci
+      NEXTAUTH_SECRET: ci-only-not-a-production-secret
+      NEXTAUTH_URL: http://127.0.0.1:3000
+      NCI_BILLING_MODE: internal-only
+      ENABLE_FIRST_ADMIN_BOOTSTRAP: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: command-center-app/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: Check anonymous public aliases, root and authentication guards
+        run: |
+          set -euo pipefail
+          npx next start -H 127.0.0.1 -p 3000 >/tmp/cc-alias.log 2>&1 &
+          for i in {1..45}; do curl -fsS http://127.0.0.1:3000/api/health >/dev/null && break; sleep 2; done
+          curl -fsS http://127.0.0.1:3000/overview | grep -q 'One Command Center'
+          curl -fsSL http://127.0.0.1:3000/index.html | grep -q 'One Command Center'
+          curl -sSI http://127.0.0.1:3000/index.html | grep -i '^location: /overview'
+          curl -fsS http://127.0.0.1:3000/ | grep -q 'One Command Center'
+          curl -fsS http://127.0.0.1:3000/login | grep -q 'Sign in to Command Center'
+          curl -sSI http://127.0.0.1:3000/dashboard | grep -i '^location: .*login'
+          curl -sS http://127.0.0.1:3000/api/project-pass/access | grep -q 'BILLING_DISABLED'
