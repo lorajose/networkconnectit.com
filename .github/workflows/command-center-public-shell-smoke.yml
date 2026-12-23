@@ -1,0 +1,78 @@
+name: Command Center public shell browser smoke
+on:
+  pull_request:
+    paths:
+      - 'command-center-app/components/marketing/**'
+      - 'command-center-app/components/auth/**'
+      - 'command-center-app/app/(auth)/**'
+      - '.github/workflows/command-center-public-shell-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: command-center-app
+    env:
+      DATABASE_URL: mysql://ci:ci@127.0.0.1:3306/isolated_unused_ci
+      NEXTAUTH_SECRET: ci-only-not-a-production-secret
+      NEXTAUTH_URL: http://127.0.0.1:3000
+      NCI_BILLING_MODE: internal-only
+      ENABLE_FIRST_ADMIN_BOOTSTRAP: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: command-center-app/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm install --no-save --package-lock=false playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Test desktop, tablet, mobile, keyboard, locale and links
+        run: |
+          npx next start -H 127.0.0.1 -p 3000 > /tmp/cc-public-smoke.log 2>&1 &
+          for i in {1..45}; do curl -fsS http://127.0.0.1:3000/login >/dev/null && break; sleep 2; done
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser = await chromium.launch();
+          for (const width of [1280, 768, 390, 320]) {
+            const page = await browser.newPage({viewport:{width,height:900}});
+            await page.goto('http://127.0.0.1:3000/login');
+            await page.getByRole('heading', {name:'Sign in to Command Center'}).waitFor();
+            assert.equal(await page.locator('header .nci-brand').getAttribute('href'),'https://networkconnectit.com/');
+            await page.locator('header summary').focus();
+            await page.keyboard.press('Enter');
+            assert.equal(await page.locator('header details').getAttribute('open'),'');
+            const menu = await page.locator('header .nci-menu a').evaluateAll(links => links.map(a=>[a.textContent,a.getAttribute('href')]));
+            assert(menu.some(([label,url])=>label==='Command Center' && url==='/login'));
+            for (const [label,url] of menu) if(label!=='Command Center') assert(url.startsWith('https://networkconnectit.com/'),url);
+            assert.equal(await page.locator('footer a[href="mailto:info@networkconnectit.com"]').count(),1);
+            assert.equal(await page.locator('footer a[href="mailto:soport@networkconnectit.com"]').count(),1);
+            assert.equal(await page.locator('footer a[href="tel:+16313066724"]').count(),1);
+            assert.equal(await page.locator('footer a[href="mailto:networkconnectit@gmail.com"]').count(),0);
+            await page.getByRole('button',{name:'Switch navigation to Spanish'}).click();
+            await page.getByRole('heading',{name:'Iniciar sesión en Command Center'}).waitFor();
+            await page.getByRole('button',{name:'Iniciar sesión',exact:true}).waitFor();
+            await page.locator('header summary').focus();
+            if ((await page.locator('header details').getAttribute('open'))===null) await page.keyboard.press('Enter');
+            await page.getByRole('link',{name:'Inicio',exact:true}).waitFor();
+            await page.screenshot({path:`/tmp/cc-shell-${width}-es.png`,fullPage:true});
+            await page.getByRole('button',{name:'Cambiar navegación a inglés'}).click();
+            await page.getByRole('heading',{name:'Sign in to Command Center'}).waitFor();
+            assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1),'Horizontal overflow at '+width);
+            await page.screenshot({path:`/tmp/cc-shell-${width}-en.png`,fullPage:true});
+            await page.close();
+            console.log('Shell verified at '+width+'px');
+          }
+          await browser.close();
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: command-center-public-shell-screenshots
+          path: /tmp/cc-shell-*.png
+          if-no-files-found: ignore
