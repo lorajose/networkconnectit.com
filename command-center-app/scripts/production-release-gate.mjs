@@ -7,6 +7,9 @@ const failures = [];
 const warnings = [];
 const runtimeEnv = (process.env.NCI_RUNTIME_ENV ?? "production").trim().toLowerCase();
 const isPreview = runtimeEnv === "preview";
+const billingMode = (process.env.NCI_BILLING_MODE ?? "").trim().toLowerCase() || "live";
+const isInternalOnly = billingMode === "internal-only";
+if (!["live", "internal-only"].includes(billingMode)) failures.push("NCI_BILLING_MODE must be live or internal-only");
 if (!["production", "preview"].includes(runtimeEnv)) failures.push("NCI_RUNTIME_ENV must be production or preview for npm start");
 const nodeEnv = (process.env.NODE_ENV ?? "").trim().toLowerCase();
 
@@ -58,13 +61,17 @@ const stripeSubscriptionWebhookSecret = (process.env.STRIPE_SUBSCRIPTION_WEBHOOK
 const stripeProPriceId = (process.env.STRIPE_PRO_PRICE_ID ?? "").trim();
 const stripeBusinessPriceId = (process.env.STRIPE_BUSINESS_PRICE_ID ?? "").trim();
 
-if (!stripeSecretKey) failures.push("STRIPE_SECRET_KEY is required for the V1 production release");
-else if (isPreview && !stripeSecretKey.startsWith("sk_test_")) failures.push("STRIPE_SECRET_KEY must use a test-mode Stripe key in Preview");
-else if (!isPreview && !stripeSecretKey.startsWith("sk_live_")) failures.push("STRIPE_SECRET_KEY must use a live-mode Stripe key in production");
-if (!/^whsec_[A-Za-z0-9_]+$/.test(stripeSubscriptionWebhookSecret)) failures.push("STRIPE_SUBSCRIPTION_WEBHOOK_SECRET must be configured for production");
-if (!/^price_[A-Za-z0-9]+$/.test(stripeProPriceId)) failures.push("STRIPE_PRO_PRICE_ID must be a valid production Price ID");
-if (!/^price_[A-Za-z0-9]+$/.test(stripeBusinessPriceId)) failures.push("STRIPE_BUSINESS_PRICE_ID must be a valid production Price ID");
-if (stripeProPriceId && stripeBusinessPriceId && stripeProPriceId === stripeBusinessPriceId) failures.push("STRIPE_PRO_PRICE_ID and STRIPE_BUSINESS_PRICE_ID must be different");
+if (!isInternalOnly) {
+  if (!stripeSecretKey) failures.push("STRIPE_SECRET_KEY is required for the V1 production release");
+  else if (isPreview && !stripeSecretKey.startsWith("sk_test_")) failures.push("STRIPE_SECRET_KEY must use a test-mode Stripe key in Preview");
+  else if (!isPreview && !stripeSecretKey.startsWith("sk_live_")) failures.push("STRIPE_SECRET_KEY must use a live-mode Stripe key in production");
+  if (!/^whsec_[A-Za-z0-9_]+$/.test(stripeSubscriptionWebhookSecret)) failures.push("STRIPE_SUBSCRIPTION_WEBHOOK_SECRET must be configured for production");
+  if (!/^price_[A-Za-z0-9]+$/.test(stripeProPriceId)) failures.push("STRIPE_PRO_PRICE_ID must be a valid production Price ID");
+  if (!/^price_[A-Za-z0-9]+$/.test(stripeBusinessPriceId)) failures.push("STRIPE_BUSINESS_PRICE_ID must be a valid production Price ID");
+  if (stripeProPriceId && stripeBusinessPriceId && stripeProPriceId === stripeBusinessPriceId) failures.push("STRIPE_PRO_PRICE_ID and STRIPE_BUSINESS_PRICE_ID must be different");
+} else {
+  warnings.push("Internal-only operational mode: billing, checkout, Project Pass and billing webhooks disabled");
+}
 
 const databaseTlsMode = (process.env.NCI_DATABASE_TLS_MODE ?? "").trim().toLowerCase();
 if (!["required","verify-ca","verify-identity"].includes(databaseTlsMode)) failures.push("NCI_DATABASE_TLS_MODE must explicitly require TLS (required, verify-ca, or verify-identity)");
@@ -107,7 +114,7 @@ if (storage === "supabase") {
   }
 }
 
-if (isPreview) {
+if (isPreview && !isInternalOnly) {
   if (!/^whsec_[A-Za-z0-9_]+$/.test((process.env.STRIPE_PROJECT_PASS_WEBHOOK_SECRET ?? "").trim())) failures.push("STRIPE_PROJECT_PASS_WEBHOOK_SECRET must be configured for Preview");
   warnings.push("Preview uses Stripe TEST. Shared database records are NOT isolated: use test organizations only; test subscriptions and passes must not be used for live customers.");
 }

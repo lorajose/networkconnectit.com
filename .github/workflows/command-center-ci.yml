@@ -50,6 +50,9 @@ jobs:
       - name: Run security regressions and staging verification
         run: npm run verify:ci
 
+      - name: Verify internal-only HTTP billing and authentication boundaries
+        run: node scripts/test-internal-billing-http.mjs
+
   godaddy-root-build:
     runs-on: ubuntu-latest
     steps:

@@ -1,3 +1,4 @@
+import { isBillingEnabled } from "../billing-mode";
 import type { SubscriptionPlan } from "./subscription-plan";
 
 export type SubscriptionStripeConfig = {
@@ -11,6 +12,7 @@ export type SubscriptionStripeConfigResolution =
   | { configured: false; reason: "STRIPE_SUBSCRIPTIONS_NOT_CONFIGURED" };
 
 type SubscriptionStripeEnv = {
+  NCI_BILLING_MODE?: string;
   STRIPE_SECRET_KEY?: string;
   STRIPE_SUBSCRIPTION_WEBHOOK_SECRET?: string;
   STRIPE_PRO_PRICE_ID?: string;
@@ -34,6 +36,7 @@ export function resolveSubscriptionStripeConfig(
   env?: SubscriptionStripeEnv
 ): SubscriptionStripeConfigResolution {
   const source: SubscriptionStripeEnv = env ?? {
+    NCI_BILLING_MODE: process.env.NCI_BILLING_MODE,
     STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
     STRIPE_SUBSCRIPTION_WEBHOOK_SECRET:
       process.env.STRIPE_SUBSCRIPTION_WEBHOOK_SECRET,
@@ -41,6 +44,9 @@ export function resolveSubscriptionStripeConfig(
     STRIPE_BUSINESS_PRICE_ID: process.env.STRIPE_BUSINESS_PRICE_ID,
   };
 
+  if (!isBillingEnabled(source.NCI_BILLING_MODE)) {
+    return { configured: false, reason: "STRIPE_SUBSCRIPTIONS_NOT_CONFIGURED" };
+  }
   const secretKey = source.STRIPE_SECRET_KEY?.trim();
   const webhookSecret = source.STRIPE_SUBSCRIPTION_WEBHOOK_SECRET?.trim();
   const proPriceId = stripePriceId(source.STRIPE_PRO_PRICE_ID);

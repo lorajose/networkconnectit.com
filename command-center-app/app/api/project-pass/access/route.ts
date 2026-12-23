@@ -1,3 +1,4 @@
+import { billingDisabledResponse } from "@/lib/billing-http";
 import { NextResponse } from "next/server";
 
 import { requireApiRoles } from "@/lib/api-auth";
@@ -19,6 +20,8 @@ function isProjectPassProduct(value: string): value is ProjectPassProduct {
  * payment/provider details.
  */
 export async function GET(request: Request) {
+  const disabled = billingDisabledResponse();
+  if (disabled) return disabled;
   const auth = await requireApiRoles(routeAccess.projects);
   if (!auth.ok) {
     return NextResponse.json({ ok: false, authorized: false }, { status: auth.status });

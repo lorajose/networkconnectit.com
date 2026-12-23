@@ -1,3 +1,4 @@
+import { isBillingEnabled } from "@/lib/billing-mode";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -29,6 +30,7 @@ type ProjectPassPageProps = {
  */
 export default async function ProjectPassPage({ params }: ProjectPassPageProps) {
   const user = await requireRoles(routeAccess.projects);
+  if (!isBillingEnabled()) notFound();
   const project = await getProjectDetail(user, params.id);
 
   if (!project) {

@@ -1,5 +1,7 @@
 "use server";
 
+import { isBillingEnabled } from "@/lib/billing-mode";
+
 import { Prisma } from "@prisma/client";
 import { redirect } from "next/navigation";
 
@@ -36,6 +38,7 @@ export async function bootstrapFirstAdminAction(
   _state: ManagementFormState,
   formData: FormData
 ): Promise<ManagementFormState> {
+  if (!isBillingEnabled()) return bootstrapValidationError("First-admin bootstrap is disabled for internal-only operations.");
   const availability = await getFirstAdminBootstrapAvailability();
 
   if (!availability.available) {

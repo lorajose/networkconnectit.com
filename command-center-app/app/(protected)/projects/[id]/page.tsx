@@ -1,3 +1,4 @@
+import { isBillingEnabled } from "@/lib/billing-mode";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
@@ -309,9 +310,9 @@ export default async function ProjectDetailPage({
             <Button variant="outline" asChild>
               <Link href={`/projects/${project.id}/export`}>Export Project PDF</Link>
             </Button>
-            <Button variant="outline" asChild>
+            {isBillingEnabled() ? <Button variant="outline" asChild>
               <Link href={`/projects/${project.id}/project-pass`}>Project Pass</Link>
-            </Button>
+            </Button> : null}
             <Button variant="outline" asChild>
               <Link href={`/projects/${project.id}/capacity`}>View capacity</Link>
             </Button>

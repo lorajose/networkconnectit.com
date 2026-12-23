@@ -1,3 +1,4 @@
+import { billingDisabledResponse } from "@/lib/billing-http";
 import { NextResponse } from "next/server";
 
 import { processProjectPassWebhook } from "@/lib/contractor-os/project-pass-payment-service";
@@ -14,6 +15,8 @@ export const runtime = "nodejs";
  * body before any payment fact can reach persistence.
  */
 export async function POST(request: Request) {
+  const disabled = billingDisabledResponse();
+  if (disabled) return disabled;
   const providerResolution = resolveProjectPassPaymentProvider();
   if (
     !providerResolution.configured ||

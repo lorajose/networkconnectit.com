@@ -1,5 +1,7 @@
 "use server";
 
+import { isBillingEnabled } from "@/lib/billing-mode";
+
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
@@ -9,6 +11,7 @@ import { startOrganizationProTrialOnce } from "@/lib/contractor-os/subscription-
 
 export async function startProTrialAction(): Promise<void> {
   const user = await requireUser();
+  if (!isBillingEnabled()) throw new Error("Billing is disabled");
   const organizationId = user.organizationId?.trim() ?? "";
 
   if (!organizationId) {

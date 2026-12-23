@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { isBillingEnabled } from "@/lib/billing-mode";
 import Link from "next/link";
 import { LockKeyhole, ShieldCheck, UserRoundCog } from "lucide-react";
 
@@ -58,6 +60,7 @@ function getUnavailableCopy(
 }
 
 export default async function FirstAdminBootstrapPage() {
+  if (!isBillingEnabled()) notFound();
   const availability = await getFirstAdminBootstrapAvailability();
   const unavailableCopy = getUnavailableCopy(availability.unavailableReason);
 

@@ -1,3 +1,4 @@
+import { billingDisabledResponse } from "@/lib/billing-http";
 import { NextResponse } from "next/server";
 
 import { requireApiRoles } from "@/lib/api-auth";
@@ -8,6 +9,8 @@ export const dynamic = "force-dynamic";
 const BILLING_ROLES = ["CLIENT_ADMIN"] as const;
 
 export async function DELETE() {
+  const disabled = billingDisabledResponse();
+  if (disabled) return disabled;
   const auth = await requireApiRoles(BILLING_ROLES);
   if (!auth.ok) {
     return NextResponse.json({ ok: false }, { status: auth.status });

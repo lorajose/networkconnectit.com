@@ -1,3 +1,4 @@
+import { isBillingEnabled } from "@/lib/billing-mode";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -25,6 +26,7 @@ export default async function ProjectPassReturnPage({
   searchParams = {},
 }: ProjectPassReturnPageProps) {
   const user = await requireRoles(routeAccess.projects);
+  if (!isBillingEnabled()) notFound();
   const project = await getProjectDetail(user, params.id);
 
   if (!project) {

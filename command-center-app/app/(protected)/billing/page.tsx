@@ -1,3 +1,5 @@
+import { notFound } from "next/navigation";
+import { isBillingEnabled } from "@/lib/billing-mode";
 import { CheckCircle2, Clock3 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -22,6 +24,7 @@ function formatEffectiveDate(value: string) {
 
 export default async function BillingPage() {
   const user = await requireUser();
+  if (!isBillingEnabled()) notFound();
   if (!user.organizationId) return <Card><CardHeader><CardTitle>Billing</CardTitle></CardHeader><CardContent className="text-sm text-muted-foreground">Select an organization context to review subscription access.</CardContent></Card>;
 
   const subscription = await getSubscriptionExperienceSummaryForActor({ role: user.role, organizationId: user.organizationId });
