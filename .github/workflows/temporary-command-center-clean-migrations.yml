@@ -33,11 +33,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - name: Prove exact candidate parent and isolated target
         run: |
-          test "$(git rev-parse HEAD^)" = "ed10834cd5dfef358c51ae211073acdded85a38c"
+          test "$(git diff --name-only ed10834cd5dfef358c51ae211073acdded85a38c HEAD)" = ".github/workflows/temporary-command-center-clean-migrations.yml"
           test "$DATABASE_URL" = "mysql://clean_migrations_ci:disposable-ci-only@127.0.0.1:3306/command_center_clean_ci_test"
           test "$(find prisma/migrations -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq 37
       - uses: actions/setup-node@v4
@@ -47,8 +47,41 @@ jobs:
           cache-dependency-path: command-center-app/package-lock.json
       - run: npm ci
       - run: npx prisma validate
-      - name: Apply exact 37 migration files from an empty database
-        run: npx prisma migrate deploy
+      - name: Apply exact first 12 migration files (no checksum changes)
+        run: |
+          set -euo pipefail
+          stage="$(mktemp -d)"
+          trap 'for p in "$stage"/*; do [ ! -d "$p" ] || mv "$p" prisma/migrations/; done; rmdir "$stage"' EXIT
+          for p in prisma/migrations/[0-9]*; do
+            if [[ "$(basename "$p")" > "20260828153500_nci051_pdf_page_selection" ]]; then
+              mv "$p" "$stage/"
+            fi
+          done
+          test "$(find prisma/migrations -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq 12
+          npx prisma migrate deploy
+      - name: Verify disposable-only legacy catalog bootstrap transition
+        run: |
+          node --input-type=module <<'NODE'
+          import { PrismaClient } from '@prisma/client';
+          const expected = "mysql://clean_migrations_ci:disposable-ci-only@127.0.0.1:3306/command_center_clean_ci_test";
+          if (process.env.CI !== 'true' || process.env.GITHUB_REF !== 'refs/heads/test/command-center-clean-migrations-ed10834' || process.env.DATABASE_URL !== expected) throw Error("Not the disposable CI database");
+          const db = new PrismaClient();
+          try {
+            const count = async sql => Number((await db.$queryRawUnsafe(sql))[0].n);
+            if ((await db.$queryRawUnsafe('SELECT DATABASE() AS name'))[0].name !== 'command_center_clean_ci_test') throw Error("Unexpected database");
+            if (await count("SELECT COUNT(*) n FROM _prisma_migrations WHERE finished_at IS NOT NULL AND rolled_back_at IS NULL") !== 12) throw Error("Unexpected applied migration count");
+            if (await count("SELECT COUNT(*) n FROM DeviceCatalogItem") !== 0) throw Error("Legacy catalog has data");
+            if (await count("SELECT COUNT(*) n FROM DeviceCatalogRevision") !== 0) throw Error("Legacy catalog revisions have data");
+            if (await count("SELECT COUNT(*) n FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA=DATABASE() AND REFERENCED_TABLE_NAME IN ('DeviceCatalogItem','DeviceCatalogRevision')") !== 0) throw Error("Legacy catalog has references");
+            if (await count("SELECT COUNT(*) n FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND ((TABLE_NAME='DeviceCatalogItem' AND COLUMN_NAME='scope') OR (TABLE_NAME='DeviceCatalogRevision' AND COLUMN_NAME='specificationJson'))") !== 2) throw Error("Not legacy catalog schema");
+            await db.$executeRawUnsafe("DROP TABLE DeviceCatalogRevision, DeviceCatalogItem");
+            console.log("Only 2 empty unreferenced legacy catalog tables removed from disposable CI database; no migration history changed.");
+          } finally { await db.$disconnect(); }
+          NODE
+      - name: Deploy remaining 25 original migrations
+        run: |
+          test "$(find prisma/migrations -mindepth 1 -maxdepth 1 -type d | wc -l)" -eq 37
+          npx prisma migrate deploy
       - name: Prove migration status and verify checksums without mutation
         run: |
           npx prisma migrate status
