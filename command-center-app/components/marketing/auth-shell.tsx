@@ -1,6 +1,7 @@
 "use client";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { withAppBasePath } from "@/lib/app-paths";
 import "./auth-public-shell.css";
 
@@ -30,6 +31,7 @@ export function AuthLocaleText({en, es}: {en: string; es: string}) {return useAu
 
 export function AuthShell({ children }: { children: ReactNode }) {
   const [spanish, setSpanish] = useState(false);
+  const pathname = usePathname();
   const t = (en: string, es: string) => spanish ? es : en;
   const brand = (
     <Image src={withAppBasePath("/img/networkconnectit-logo.png")} alt="NetworkConnectIT"
@@ -49,7 +51,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
                 <a href={publicSite + "/"}>{t("Home", "Inicio")}</a>
                 {coreLinks.map(([path, en, es]) => <a className="nci-compact" key={path} href={publicSite + path}>{t(en, es)}</a>)}
                 {expandedLinks.map(([path, en, es]) => <a key={path} href={publicSite + path}>{t(en, es)}</a>)}
-                <a href={withAppBasePath("/login")} aria-current="page">Command Center</a>
+                <a href={withAppBasePath("/")} aria-current={pathname === "/" ? "page" : undefined}>Command Center</a>
               </div>
             </details>
           </nav>
