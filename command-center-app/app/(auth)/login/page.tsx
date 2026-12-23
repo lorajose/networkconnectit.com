@@ -1,3 +1,4 @@
+import { AuthLocaleText } from "@/components/marketing/auth-shell";
 import { SignInForm } from "@/components/auth/sign-in-form";
 import { Badge } from "@/components/ui/badge";
 import { normalizeAppCallbackUrl } from "@/lib/app-paths";
@@ -60,60 +61,50 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
             </div>
 
             <div className="relative space-y-6">
-              <Badge variant="outline">Client Operations Portal</Badge>
+              <Badge variant="outline"><AuthLocaleText en="Client Operations Portal" es="Portal de operaciones para clientes" /></Badge>
               <div className="space-y-4">
                 <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
                   NetworkConnectIT Security Command Center
                 </h1>
                 <p className="max-w-2xl text-base leading-7 text-muted-foreground sm:text-lg">
-                  Centralized monitoring and management for your security and
-                  network infrastructure.
+                  <AuthLocaleText en="Centralized monitoring and management for your security and network infrastructure." es="Monitoreo y gestión centralizados de su infraestructura de seguridad y redes." />
                 </p>
                 <p className="max-w-2xl text-base leading-7 text-muted-foreground">
-                  Our Command Center gives your team one place to review
-                  cameras, network equipment, site health, operational alerts,
-                  project documentation, and deployment records. From day-to-day
-                  visibility to long-term infrastructure oversight,
-                  NetworkConnectIT helps keep your systems secure, reliable,
-                  and running with confidence.
+                  <AuthLocaleText en="Our Command Center gives your team one place to review cameras, network equipment, site health, operational alerts, project documentation, and deployment records. From day-to-day visibility to long-term infrastructure oversight, NetworkConnectIT helps keep your systems secure, reliable, and running with confidence." es="Command Center reúne cámaras, redes, estado de sitios, alertas, documentación de proyectos y registros de instalaciones en un solo lugar. NetworkConnectIT le ayuda a mantener sus sistemas seguros, confiables y operativos." />
                 </p>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="rounded-2xl border border-border/60 bg-background/40 p-4">
                   <p className="text-sm font-semibold text-foreground">
-                    Real-time infrastructure visibility
+                    <AuthLocaleText en="Real-time infrastructure visibility" es="Visibilidad de la infraestructura en tiempo real" />
                   </p>
                   <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                    Monitor cameras, network devices, and site conditions from
-                    one operational view.
+                    <AuthLocaleText en="Monitor cameras, network devices, and site conditions from one operational view." es="Monitoree cámaras, dispositivos de red y condiciones del sitio desde una vista operativa." />
                   </p>
                 </div>
                 <div className="rounded-2xl border border-border/60 bg-background/40 p-4">
                   <p className="text-sm font-semibold text-foreground">
-                    Alerts and system health
+                    <AuthLocaleText en="Alerts and system health" es="Alertas y estado del sistema" />
                   </p>
                   <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                    Track active issues, offline equipment, and monitoring
-                    status before they become bigger problems.
+                    <AuthLocaleText en="Track active issues, offline equipment, and monitoring status before they become bigger problems." es="Siga las incidencias, los equipos desconectados y el monitoreo antes de que surjan problemas mayores." />
                   </p>
                 </div>
                 <div className="rounded-2xl border border-border/60 bg-background/40 p-4">
                   <p className="text-sm font-semibold text-foreground">
-                    Project and installation tracking
+                    <AuthLocaleText en="Project and installation tracking" es="Seguimiento de proyectos e instalaciones" />
                   </p>
                   <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                    Access commissioning records, site documentation, and
-                    delivery details for every installation.
+                    <AuthLocaleText en="Access commissioning records, site documentation, and delivery details for every installation." es="Acceda a los registros de puesta en marcha, documentación del sitio y detalles de entrega de cada instalación." />
                   </p>
                 </div>
                 <div className="rounded-2xl border border-border/60 bg-background/40 p-4">
                   <p className="text-sm font-semibold text-foreground">
-                    Topology and device mapping
+                    <AuthLocaleText en="Topology and device mapping" es="Topología y mapa de dispositivos" />
                   </p>
                   <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                    Understand how routers, switches, NVRs, cameras, and access
-                    points are connected across your environment.
+                    <AuthLocaleText en="Understand how routers, switches, NVRs, cameras, and access points are connected across your environment." es="Comprenda cómo se conectan los routers, switches, NVR, cámaras y puntos de acceso." />
                   </p>
                 </div>
               </div>
@@ -123,29 +114,26 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="rounded-3xl border border-border/70 bg-card/70 p-5">
               <p className="text-sm font-medium text-foreground">
-                Designed for distributed operations
+                <AuthLocaleText en="Designed for distributed operations" es="Diseñado para operaciones distribuidas" />
               </p>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                Ideal for multi-site businesses, property managers, retail
-                chains, security teams, and facility operations.
+                <AuthLocaleText en="Ideal for multi-site businesses, property managers, retail chains, security teams, and facility operations." es="Ideal para empresas con múltiples sedes, administradores de propiedades, comercios y equipos de seguridad e instalaciones." />
               </p>
             </div>
             <div className="rounded-3xl border border-border/70 bg-card/70 p-5">
               <p className="text-sm font-medium text-foreground">
-                Secure operational access
+                <AuthLocaleText en="Secure operational access" es="Acceso operativo seguro" />
               </p>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                Give approved stakeholders a controlled way to review system
-                status, documentation, and active issues.
+                <AuthLocaleText en="Give approved stakeholders a controlled way to review system status, documentation, and active issues." es="Permita que los usuarios autorizados consulten el estado, la documentación y las incidencias del sistema." />
               </p>
             </div>
             <div className="rounded-3xl border border-border/70 bg-card/70 p-5">
               <p className="text-sm font-medium text-foreground">
-                Built for long-term service
+                <AuthLocaleText en="Built for long-term service" es="Diseñado para servicio a largo plazo" />
               </p>
               <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                Support handoff, maintenance, expansion planning, and
-                day-to-day operational insight through one platform.
+                <AuthLocaleText en="Support handoff, maintenance, expansion planning, and day-to-day operational insight through one platform." es="Gestione las entregas, el mantenimiento, la planificación de expansiones y la operación diaria desde una sola plataforma." />
               </p>
             </div>
           </div>
