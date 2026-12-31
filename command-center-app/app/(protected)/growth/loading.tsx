@@ -1,0 +1,1 @@
+export default function Loading() { return <div role="status" aria-live="polite" className="space-y-5"><p className="text-muted-foreground">Cargando el tablero de la empresa…</p><div className="grid gap-4 sm:grid-cols-4">{[1,2,3,4].map(n=><div key={n} className="h-36 animate-pulse rounded-2xl bg-muted"/>)}</div></div>; }

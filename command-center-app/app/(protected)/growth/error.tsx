@@ -1,0 +1,2 @@
+"use client";
+export default function GrowthError({reset}:{reset:()=>void}) { return <section className="rounded-2xl border p-8"><h1 className="text-2xl font-semibold">No se pudo cargar el tablero</h1><p className="my-4 text-muted-foreground">Los datos no están disponibles. Si acabas de actualizar el sistema, verifica que se aplicó la migración de crecimiento.</p><button onClick={reset} className="rounded-xl bg-primary px-5 py-3 text-primary-foreground">Reintentar</button></section>; }

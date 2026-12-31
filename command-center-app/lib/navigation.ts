@@ -34,6 +34,7 @@ export type AppNavigationItem = {
 };
 
 export const appNavigation: AppNavigationItem[] = [
+  { group: "workspace", title: "Crecimiento", href: "/growth", description: "Oportunidades, proyectos, cotizaciones, documentos y resultados.", icon: BriefcaseBusiness, allowedRoles: routeAccess.growth },
   { group: "workspace", title: "Dashboard", href: "/dashboard", description: "Operational overview and deployment summary.", icon: LayoutDashboard, allowedRoles: routeAccess.dashboard },
   { group: "workspace", title: "Organizations", href: "/organizations", description: "Tenant and customer account structure.", icon: Building2, allowedRoles: routeAccess.organizations },
   { group: "workspace", title: "Command Map", href: "/command-map", description: "Global NOC visibility across clients, projects, and site health.", icon: Radar, allowedRoles: routeAccess.commandMap },
