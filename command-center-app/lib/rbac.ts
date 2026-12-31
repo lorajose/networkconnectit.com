@@ -16,6 +16,7 @@ export const roleLabels: Record<AppRole, string> = {
 
 export const routeAccess = {
   dashboard: APP_ROLES,
+  growth: ["SUPER_ADMIN", "INTERNAL_ADMIN", "CLIENT_ADMIN"] as const,
   commandMap: ["SUPER_ADMIN", "INTERNAL_ADMIN"] as const,
   organizations: ["SUPER_ADMIN", "INTERNAL_ADMIN", "CLIENT_ADMIN"] as const,
   projects: APP_ROLES,
